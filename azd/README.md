@@ -4,6 +4,8 @@ This directory is an **experimental deployment prototype**, not a verified one-c
 
 The azd templates describe Foundry resources, monitoring and a Container Apps environment, but do not provision or restore the retail PostgreSQL database. The example environment variable names also differ from those consumed by the application. Review and complete these integrations before attempting application deployment.
 
+The prototype also exports an API key, which the shipped embedding provider does not use. A deployed application must explicitly configure `AZURE_OPENAI_AUTH_MODE` and the selected identity's prerequisites and resource permissions; see [embedding authentication](../README.md#embedding-api-and-authentication). These templates do not complete that identity wiring, and signing into `azd` on your host does not authenticate the application container.
+
 ## 🚀 Deploy with Azure Developer CLI
 
 The sections below describe the prototype's intended workflow, not evidence that `azd up` succeeds end to end. Historical validation notes in this directory are not a current deployment result.

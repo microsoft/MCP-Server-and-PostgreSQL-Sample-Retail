@@ -19,14 +19,62 @@ Requirements:
 
 import logging
 import os
+from pathlib import Path
 from typing import List, Optional
 
-from azure.identity import DefaultAzureCredential, get_bearer_token_provider
+from azure.core.credentials import TokenCredential
+from azure.identity import (
+    AzureCliCredential,
+    ClientSecretCredential,
+    ManagedIdentityCredential,
+    WorkloadIdentityCredential,
+    get_bearer_token_provider,
+)
 from openai import AzureOpenAI
 
 # Configure basic logging to show INFO level messages
 logging.basicConfig(level=logging.INFO, format="%(levelname)s:     %(message)s")
 logger = logging.getLogger(__name__)
+
+
+def _required_setting(name: str) -> str:
+    value = os.getenv(name, "")
+    cleaned = value.strip()
+    if not cleaned or cleaned.upper().startswith(("YOUR_", "<")) or cleaned == "change-me":
+        raise ValueError(f"{name} must be configured for the selected Azure authentication mode")
+    return value if name == "AZURE_CLIENT_SECRET" else cleaned
+
+
+def _create_azure_credential() -> TokenCredential:
+    mode = _required_setting("AZURE_OPENAI_AUTH_MODE").lower()
+    for name in ("AZURE_OPENAI_API_KEY", "AZURE_OPENAI_AD_TOKEN"):
+        if os.getenv(name):
+            raise ValueError(f"Remove {name}; this application uses the explicitly selected Azure identity")
+
+    if mode == "client-secret":
+        return ClientSecretCredential(
+            tenant_id=_required_setting("AZURE_TENANT_ID"),
+            client_id=_required_setting("AZURE_CLIENT_ID"),
+            client_secret=_required_setting("AZURE_CLIENT_SECRET"),
+        )
+    if mode == "managed-identity":
+        client_id = _required_setting("AZURE_CLIENT_ID") if os.getenv("AZURE_CLIENT_ID") else None
+        return ManagedIdentityCredential(client_id=client_id)
+    if mode == "workload-identity":
+        tenant_id = _required_setting("AZURE_TENANT_ID")
+        client_id = _required_setting("AZURE_CLIENT_ID")
+        token_file = _required_setting("AZURE_FEDERATED_TOKEN_FILE")
+        if not Path(token_file).is_file():
+            raise ValueError("AZURE_FEDERATED_TOKEN_FILE must refer to a projected token file")
+        return WorkloadIdentityCredential(
+            tenant_id=tenant_id, client_id=client_id, token_file_path=token_file
+        )
+    if mode == "azure-cli":
+        return AzureCliCredential()
+    raise ValueError(
+        "AZURE_OPENAI_AUTH_MODE must be client-secret, managed-identity, "
+        "workload-identity or azure-cli"
+    )
 
 
 class SemanticSearchTextEmbedding:
@@ -50,12 +98,7 @@ class SemanticSearchTextEmbedding:
             self.openai_client = None
             return
 
-        # Initialize Azure OpenAI client
-        try:
-            self.openai_client = self._setup_azure_openai_client()
-        except Exception as e:
-            logger.error("Failed to initialize Azure OpenAI client: %s", e)
-            self.openai_client = None
+        self.openai_client = self._setup_azure_openai_client()
 
     def _setup_azure_openai_client(self) -> AzureOpenAI:
         """Setup and return Azure OpenAI client with Azure AD authentication."""
@@ -64,10 +107,9 @@ class SemanticSearchTextEmbedding:
 
         api_version = "2024-02-01"
 
-        # Use DefaultAzureCredential which will use service principal env vars if available
-        logger.info("Using Azure AD authentication for Azure OpenAI")
+        logger.info("Using the explicitly selected Microsoft Entra identity for Azure OpenAI")
         token_provider = get_bearer_token_provider(
-            DefaultAzureCredential(), "https://cognitiveservices.azure.com/.default"
+            _create_azure_credential(), "https://cognitiveservices.azure.com/.default"
         )
 
         return AzureOpenAI(

@@ -7,6 +7,7 @@ Notable changes to the retail MCP sample are recorded here.
 ### Added
 
 - Contributor and agent guidance in `AGENTS.md`.
+- Focused mocked tests for explicit outbound Azure credential construction and the embedding bearer-token HTTP contract.
 
 ### Changed
 
@@ -20,6 +21,7 @@ Notable changes to the retail MCP sample are recorded here.
 
 ### Fixed
 
+- Require an explicit outbound Azure identity selection with actionable configuration errors and no automatic credential fallback.
 - Align embedding deployment-name configuration with the application.
 - Check PostgreSQL over TCP before starting the application, rather than accepting the temporary initialization server's local socket.
 - Correct walkthrough navigation, Compose service references and incomplete example prerequisites.

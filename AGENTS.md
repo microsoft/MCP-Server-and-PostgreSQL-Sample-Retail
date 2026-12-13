@@ -24,7 +24,7 @@ python -m pip check
 git diff --check
 ```
 
-No general automated test suite is checked in. The testing lesson is illustrative, not an executable suite. Report missing prerequisites and skipped checks accurately; package installation and syntax checks do not prove Azure inference, database isolation or full application integration.
+Run `python -m unittest discover -s tests -p test_embedding_credentials.py` for the focused outbound Azure credential tests. They use synthetic configuration and mocked HTTP, not live Azure. The broader testing lesson remains illustrative, not an executable application suite. Report missing prerequisites and skipped checks accurately; package installation and syntax checks do not prove Azure inference, database isolation or full application integration.
 
 For application changes, also exercise discovery and calls with the official MCP client against a fresh sample database. Review Compose container names, ports and volumes before starting: the default file uses fixed container names and published ports, so a different project name alone does not isolate a second stack. Never remove containers, volumes or Azure resources belonging to another environment.
 
@@ -32,7 +32,9 @@ For application changes, also exercise discovery and calls with the official MCP
 
 The embedding provider retains the `AzureOpenAI` client and API version `2024-02-01`. `AZURE_OPENAI_ENDPOINT` is an inference resource root, not a project-management endpoint or a full `/openai/v1/` URL. `EMBEDDING_MODEL_DEPLOYMENT_NAME` selects the deployment.
 
-Authentication uses `DefaultAzureCredential` and a bearer-token provider for `https://cognitiveservices.azure.com/.default`. An API-key environment variable does not configure this implementation. The newer Foundry OpenAI v1 client requires a separate coherent SDK, endpoint, authentication and test update; do not describe dependency maintenance as that migration. Check the [official API lifecycle guidance](https://learn.microsoft.com/en-us/azure/foundry/openai/api-version-lifecycle) and [embedding guidance](https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/embeddings) before changing this path.
+`AZURE_OPENAI_AUTH_MODE` explicitly selects `client-secret`, `managed-identity`, `workload-identity` or local-development `azure-cli`. Construct only that credential, without an unrestricted discovery chain or exception-driven fallback. Missing configuration must fail clearly when an endpoint is set; an intentionally unconfigured endpoint may disable the optional feature. Preserve the bearer scope `https://cognitiveservices.azure.com/.default` and reject inherited static credentials that conflict with the selected identity. This outbound identity does not authenticate incoming MCP callers.
+
+The newer Foundry OpenAI v1 client requires a separate coherent SDK, endpoint, authentication and test update; do not describe credential selection as that migration. Check the [official API lifecycle guidance](https://learn.microsoft.com/en-us/azure/foundry/openai/api-version-lifecycle) and [embedding guidance](https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/embeddings) before changing this path.
 
 Preserve `text-embedding-3-small` version `1` and 1,536 dimensions unless a change includes an explicit stored-vector migration. Even a replacement with the same dimensions requires regenerating product embeddings. Verify exact model versions, deployment types, regional availability and lifecycle notices using official sources; retirement dates do not establish a separate deprecation date. Keep `NoAutoUpgrade` changes deliberate.
 

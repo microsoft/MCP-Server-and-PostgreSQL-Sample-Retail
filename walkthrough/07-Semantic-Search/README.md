@@ -10,7 +10,7 @@ This module provides comprehensive guidance on implementing semantic search capa
 
 ## Overview
 
-For the existing sample, begin with [sales_analysis_text_embeddings.py](../../mcp_server/sales_analysis_text_embeddings.py). It retains `AzureOpenAI` with API version `2024-02-01` and `DefaultAzureCredential` for Microsoft Entra tokens scoped to `https://cognitiveservices.azure.com/.default`. Set the resource-root `AZURE_OPENAI_ENDPOINT` and `EMBEDDING_MODEL_DEPLOYMENT_NAME` as described in the [root setup guide](../../README.md#embedding-api-and-authentication); a standalone API-key setting does not configure this implementation. The newer Foundry v1 client migration is not included.
+For the existing sample, begin with [sales_analysis_text_embeddings.py](../../mcp_server/sales_analysis_text_embeddings.py). It retains `AzureOpenAI` with API version `2024-02-01` and explicitly selects one Azure credential for Microsoft Entra tokens scoped to `https://cognitiveservices.azure.com/.default`. Set `AZURE_OPENAI_AUTH_MODE`, the resource-root `AZURE_OPENAI_ENDPOINT` and `EMBEDDING_MODEL_DEPLOYMENT_NAME` as described in the [root setup guide](../../README.md#embedding-api-and-authentication); static API-key authentication does not configure this implementation. The newer Foundry v1 client migration is not included.
 
 The exposed tool accepts `query_description`, `max_rows` and `similarity_threshold`, and returns a string rather than a Python list. Try the description "containers for paint" after completing the root setup; missing endpoint configuration or failed embedding generation produces an error string. Hybrid search, caching and recommendation classes below are illustrative extensions, not shipped features.
 
