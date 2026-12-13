@@ -38,6 +38,7 @@ attribute), so that a verified token - not client-supplied text - decides
 which store's data a caller can see.
 """
 
+import asyncio
 import logging
 import os
 from typing import Any, Dict, Optional
@@ -196,3 +197,17 @@ def get_verified_rls_user_id(authorization_header: Optional[str]) -> str:
             f"Verified token has no usable '{_AUTH_RLS_CLAIM}' claim"
         )
     return rls_user_id
+
+
+async def get_verified_rls_user_id_async(authorization_header: Optional[str]) -> str:
+    """Async wrapper around get_verified_rls_user_id for use in async handlers.
+
+    In Entra ID mode, verification can perform a synchronous, blocking JWKS
+    network fetch (PyJWKClient.get_signing_key_from_jwt) on a cold cache or
+    when a token's `kid` forces a refresh. Called directly from an async tool
+    handler that would block the shared event loop, so a slow identity
+    endpoint would stall every concurrent request. Running the whole
+    verification in a worker thread keeps the event loop free; it raises the
+    same AuthenticationError on failure.
+    """
+    return await asyncio.to_thread(get_verified_rls_user_id, authorization_header)

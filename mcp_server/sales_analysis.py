@@ -13,7 +13,11 @@ from mcp.server.fastmcp import Context, FastMCP
 from opentelemetry.instrumentation.starlette import StarletteInstrumentor
 from pydantic import Field
 
-from .auth import AuthenticationError, auth_configured, get_verified_rls_user_id
+from .auth import (
+    AuthenticationError,
+    auth_configured,
+    get_verified_rls_user_id_async,
+)
 from .config import Config
 from .sales_analysis_postgres import PostgreSQLSchemaProvider
 from .sales_analysis_text_embeddings import SemanticSearchTextEmbedding
@@ -58,7 +62,7 @@ def get_header(ctx: Context, header_name: str) -> Optional[str]:
     return None
 
 
-def get_rls_user_id(ctx: Context) -> str:
+async def get_rls_user_id(ctx: Context) -> str:
     """Get the Row Level Security User ID from a verified request identity.
 
     The RLS identity is no longer taken from the client-supplied
@@ -67,10 +71,14 @@ def get_rls_user_id(ctx: Context) -> str:
     all-store - identity by sending an arbitrary header. Raises
     AuthenticationError if no valid identity is supplied; callers must fail
     closed on that error rather than falling back to a default.
+
+    Async so the blocking JWKS verification runs in a worker thread (see
+    get_verified_rls_user_id_async) instead of stalling the event loop shared
+    by every concurrent tool handler.
     """
 
     authorization = get_header(ctx, "authorization")
-    return get_verified_rls_user_id(authorization)
+    return await get_verified_rls_user_id_async(authorization)
 
 
 @mcp.tool()
@@ -106,7 +114,7 @@ async def semantic_search_products(
     """
 
     try:
-        rls_user_id = get_rls_user_id(ctx)
+        rls_user_id = await get_rls_user_id(ctx)
     except AuthenticationError as e:
         logger.warning("Rejecting unauthenticated semantic_search_products request: %s", e)
         return f"Error: Authentication required - {e}"
@@ -163,7 +171,7 @@ async def get_multiple_table_schemas(
     """
 
     try:
-        rls_user_id = get_rls_user_id(ctx)
+        rls_user_id = await get_rls_user_id(ctx)
     except AuthenticationError as e:
         logger.warning("Rejecting unauthenticated get_multiple_table_schemas request: %s", e)
         return f"Error: Authentication required - {e}"
@@ -222,7 +230,7 @@ async def execute_sales_query(
     """
 
     try:
-        rls_user_id = get_rls_user_id(ctx)
+        rls_user_id = await get_rls_user_id(ctx)
     except AuthenticationError as e:
         logger.warning("Rejecting unauthenticated execute_sales_query request: %s", e)
         return f"Error: Authentication required - {e}"
