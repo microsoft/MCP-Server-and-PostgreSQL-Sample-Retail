@@ -40,7 +40,7 @@ This walkthrough explains how an educational **Model Context Protocol (MCP) serv
 - **Bicep**: Infrastructure as Code for Azure resources
 - **VS Code**: Development environment with MCP integration
 
-The shipped embedding provider retains `AzureOpenAI`, API version `2024-02-01` and `DefaultAzureCredential` with `https://cognitiveservices.azure.com/.default`. Follow the [endpoint and authentication setup](README.md#embedding-api-and-authentication); the newer v1 client migration is a separate follow-up. This implementation does not use an `AIProjectClient` or API-key environment variables.
+The shipped embedding provider retains `AzureOpenAI` and API version `2024-02-01`, with an explicitly selected Azure credential and bearer scope `https://cognitiveservices.azure.com/.default`. Set `AZURE_OPENAI_AUTH_MODE` using the [endpoint and authentication setup](README.md#embedding-api-and-authentication); the newer v1 client migration is a separate follow-up. This implementation does not use an `AIProjectClient` or static API-key authentication.
 
 ## 📚 Structured Learning Guide: /walkthrough
 
@@ -438,6 +438,7 @@ PROJECT_ENDPOINT=$PROJECTS_ENDPOINT
 AZURE_OPENAI_ENDPOINT=$AZURE_OPENAI_ENDPOINT
 EMBEDDING_MODEL_DEPLOYMENT_NAME="text-embedding-3-small"
 AZURE_CLIENT_ID=$clientId
+AZURE_OPENAI_AUTH_MODE=client-secret
 AZURE_CLIENT_SECRET=$clientSecret
 AZURE_TENANT_ID=$tenantId
 "@ | Out-File -FilePath "../.env"

@@ -10,7 +10,7 @@ This module provides comprehensive guidance on testing and debugging MCP servers
 
 ## Overview
 
-This module teaches a proposed testing strategy, not an implemented pytest suite or application CI workflow. No general automated test suite is checked in; the proposed files and fixtures below are design exercises.
+This module teaches a proposed testing strategy, not an implemented pytest suite or application CI workflow. The repository has focused [outbound credential tests](../../tests/test_embedding_credentials.py), runnable with `python -m unittest discover -s tests -p test_embedding_credentials.py` after installing the root lock. Those mocked tests are separate from the proposed files and fixtures below, which remain design exercises.
 
 The sketches import proposed modules such as `mcp_server.database`, `mcp_server.server` and `mcp_server.tools`, which do not exist in this checkout; pytest is not in the locked runtime dependencies either. They therefore cannot be collected and run unchanged against the sample. Design fixtures around the real entry point and provider before turning these ideas into tests.
 

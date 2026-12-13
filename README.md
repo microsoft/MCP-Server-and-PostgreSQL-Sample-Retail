@@ -255,7 +255,18 @@ The deployment scripts create chargeable Azure resources. Review their actions a
 
 The embedding provider retains the `AzureOpenAI` Python client and API version `2024-02-01`. Set `AZURE_OPENAI_ENDPOINT` to the inference resource root emitted by your deployment, such as `https://<resource>.openai.azure.com/`. Do not append `/openai/v1/` or use a project URL ending in `/api/projects/<project>`.
 
-The client uses `DefaultAzureCredential` and a Microsoft Entra bearer-token provider for `https://cognitiveservices.azure.com/.default`. The generated service-principal settings configure that credential chain inside the container; an API-key setting alone does not. The request's `model` value is the deployment name from `EMBEDDING_MODEL_DEPLOYMENT_NAME`, not a model catalogue ID chosen at request time.
+The client uses a Microsoft Entra bearer-token provider for `https://cognitiveservices.azure.com/.default`. Set `AZURE_OPENAI_AUTH_MODE` explicitly; only the selected credential is constructed, with no automatic fallback to another identity. The request's `model` value is the deployment name from `EMBEDDING_MODEL_DEPLOYMENT_NAME`, not a model catalogue ID chosen at request time.
+
+| Authentication mode | Required configuration and execution environment |
+|---|---|
+| `client-secret` | `AZURE_TENANT_ID`, `AZURE_CLIENT_ID` and `AZURE_CLIENT_SECRET`; the root deployment scripts generate this mode for the sample container |
+| `managed-identity` | Run on an Azure host with managed identity enabled; leave `AZURE_CLIENT_ID` empty for its system-assigned identity, or set it to the intended user-assigned identity's client ID |
+| `workload-identity` | `AZURE_TENANT_ID`, `AZURE_CLIENT_ID` and a readable projected-token file mounted at `AZURE_FEDERATED_TOKEN_FILE` in a configured federated workload |
+| `azure-cli` | Local development only: Azure CLI must be installed and already signed in **inside the environment running Python**; a host login is not automatically shared with Docker |
+
+When an endpoint is configured, missing or invalid mode settings fail at startup rather than silently disabling a misconfigured client. Remove `AZURE_OPENAI_API_KEY` and `AZURE_OPENAI_AD_TOKEN`; static credentials must not override the selected identity. An intentionally empty endpoint leaves the optional semantic-search feature disabled. Successful construction does not prove token acquisition or model access; grant the chosen identity access to the intended resource and validate it separately.
+
+Keep secrets in your private environment configuration, not VS Code client headers or commands pasted into issues. After changing `.env`, recreate the application container with `docker compose up -d --force-recreate mcp_server`; restarting alone does not reload its environment file. This is the server's outbound Azure identity, not authentication of incoming MCP callers. See Microsoft's [credential-selection guidance](https://learn.microsoft.com/en-us/azure/developer/python/sdk/authentication/credential-chains#usage-guidance-for-defaultazurecredential).
 
 Keep that deployment on `text-embedding-3-small` version `1`, whose default 1,536 dimensions match the stored product vectors; this client does not explicitly set a `dimensions` parameter. A migration to the newer [Foundry OpenAI v1 API](https://learn.microsoft.com/en-us/azure/foundry/openai/api-version-lifecycle) and latest SDK is a separate follow-up, not included in this maintenance update. See the [official embedding guide](https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/embeddings) before changing the client or stored vectors.
 
@@ -460,7 +471,7 @@ Perform a semantic search for products based on user queries.
 - `max_rows` (int, default `20`): Requested result count; the provider caps the upper value at `100`
 - `similarity_threshold` (float, default `30.0`): Minimum similarity percentage used by the provider; the tool description recommends `20`-`80`
 
-**Returns:** A string containing compact JSON (`c`, `r`, `n`), not a Python list. If the Azure endpoint is missing or embedding generation fails, the tool returns an error string. Authentication uses `DefaultAzureCredential` with the `https://cognitiveservices.azure.com/.default` scope; configuring an API-key variable alone does not enable this implementation.
+**Returns:** A string containing compact JSON (`c`, `r`, `n`), not a Python list. If the Azure endpoint is missing or embedding generation fails, the tool returns an error string. Authentication uses the explicitly selected Azure identity with the `https://cognitiveservices.azure.com/.default` scope; see [Embedding API and authentication](#embedding-api-and-authentication).
 
 ## Security Features
 
@@ -545,6 +556,8 @@ For a real application, plan validated caller authentication, server-side identi
 - **Validate the complete authentication and database-policy design before using real data**
 
 ## Development
+
+After installing the locked dependencies in a Python 3.11/Linux development environment, run the focused outbound credential tests with `python -m unittest discover -s tests -p test_embedding_credentials.py`. They use synthetic configuration and mocked HTTP; they do not prove live Azure authentication or database isolation.
 
 ### Project Structure
 
