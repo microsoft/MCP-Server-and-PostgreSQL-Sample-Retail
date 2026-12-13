@@ -2,7 +2,7 @@ name: zava_mcp_server
 
 services:
   postgres:
-    image: docker.io/pgvector/pgvector:pg17
+    image: docker.io/pgvector/pgvector:pg17@sha256:5b07d56d9dff59b4dcfa6bb385f1870c9c4a2f30389bab4444e8d361e0739061
     container_name: pg17
     restart: unless-stopped
     env_file:
@@ -16,7 +16,7 @@ services:
     ports:
       - "5432:5432"
     healthcheck:
-      test: ["CMD-SHELL", "PGPASSWORD=${POSTGRES_PASSWORD} pg_isready -U postgres -d zava && PGPASSWORD=${POSTGRES_PASSWORD} psql -U postgres -d zava -c 'SELECT 1 FROM retail.stores LIMIT 1;' > /dev/null 2>&1"]
+      test: ["CMD-SHELL", "PGPASSWORD=${POSTGRES_PASSWORD} pg_isready -h 127.0.0.1 -U postgres -d zava && PGPASSWORD=${POSTGRES_PASSWORD} psql -h 127.0.0.1 -U postgres -d zava -c 'SELECT 1 FROM retail.stores LIMIT 1;' > /dev/null 2>&1"]
       interval: 15s
       timeout: 3s
       retries: 5
