@@ -1,25 +1,17 @@
-# TODO: The maintainer of this repo has not yet edited this file
-
-**REPO OWNER**: Do you want Customer Service & Support (CSS) support for this product/project?
-
-- **No CSS support:** Fill out this template with information about how to file issues and get help.
-- **Yes CSS support:** Fill out an intake form at [aka.ms/onboardsupport](https://aka.ms/onboardsupport). CSS will work with/help you to determine next steps.
-- **Not sure?** Fill out an intake as though the answer were "Yes". CSS will help you decide.
-
-*Then remove this first heading from this SUPPORT.MD file before publishing your repo.*
-
 # Support
 
-## How to file issues and get help  
+Welcome! This repository is a learning sample for MCP, PostgreSQL and retail analytics. Start with the [setup guide](README.md#getting-started) and use the [walkthrough](walkthrough/README.md) to understand the individual components.
 
-This project uses GitHub Issues to track bugs and feature requests. Please search the existing 
-issues before filing new issues to avoid duplicates.  For new issues, file your bug or 
-feature request as a new Issue.
+If something does not work as expected, a short description of your environment and the command you ran helps maintainers understand the problem. Remove passwords, tokens, connection strings and personal data before sharing logs.
 
-For help and questions about using this project, please **REPO MAINTAINER: INSERT INSTRUCTIONS HERE 
-FOR HOW TO ENGAGE REPO OWNERS OR COMMUNITY FOR HELP. COULD BE A STACK OVERFLOW TAG OR OTHER
-CHANNEL. WHERE WILL YOU HELP PEOPLE?**.
+## How to file issues and get help
 
-## Microsoft Support Policy  
+Search the repository's [existing issues](https://github.com/microsoft/MCP-Server-and-PostgreSQL-Sample-Retail/issues) before reporting a bug or suggesting an improvement. Include the affected lesson or file, steps to reproduce, expected and actual behaviour, operating system and relevant tool versions.
 
-Support for this **PROJECT or PRODUCT** is limited to the resources listed above.
+For MCP fundamentals, explore [MCP for Beginners](https://github.com/microsoft/mcp-for-beginners). For suspected security issues, follow the private reporting process in [SECURITY.md](SECURITY.md), not a public issue or comment.
+
+## Microsoft Support Policy
+
+The links above describe the community help routes for this educational sample. This page does not promise a response time or establish a paid support agreement.
+
+If you need support for an Azure service rather than the sample itself, use your organisation's Azure support arrangements.

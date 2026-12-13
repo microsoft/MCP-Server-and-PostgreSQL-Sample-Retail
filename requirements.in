@@ -1,27 +1,42 @@
 # Build requirements process
 
 # 1. Update the `requirements.in` file with libraries and specify version ranges.
-# 2. Install pip tools `pip install pip-tools`.
-# 3. Compile the requirements by running `pip-compile -r requirements.in -o requirements.lock.txt`.
+# 2. Install uv using your approved package source.
+# 3. Compile the Python 3.11/Linux lock with artifact hashes:
+#    uv pip compile --python-version 3.11 --python-platform linux --generate-hashes requirements.in -o requirements.lock.txt
+# 4. Retain SHA-256 hashes only; pip's --require-hashes mode rejects MD5 entries.
 
 
 
 # Core MCP framework
-mcp>=1.28.1,<2.0.0
+mcp>=1.30.0,<2.0.0
 
 # Database adapters
 asyncpg>=0.30.0,<0.31.0
 
 # Azure AI and authentication
 azure-identity>=1.23.0,<2.0.0
-azure-monitor-opentelemetry>=1.6.10,<2.0.0
+azure-monitor-opentelemetry>=1.8.12,<2.0.0
 openai>=1.98.0,<2.0.0
 
 # Data processing and utilities
 pydantic>=2.0.0,<3.0.0
-python-dotenv>=1.1.1,<2.0.0
+python-dotenv>=1.2.2,<2.0.0
 PyYAML>=6.0,<7.0.0
 
 # OpenTelemetry for observability
-opentelemetry-instrumentation-starlette>=0.57b0, <1.0.0
-opentelemetry-instrumentation-asyncpg>=0.57b0, <1.0.0
+opentelemetry-instrumentation-starlette>=0.66b2, <1.0.0
+opentelemetry-instrumentation-asyncpg>=0.66b2, <1.0.0
+
+# Security floors for transitive dependencies; keep these when regenerating the lock.
+anyio>=4.14.2,<5.0.0
+certifi>=2026.10.19
+cryptography>=50.0.0
+idna>=3.15,<4.0.0
+oauthlib>=4.0.1,<5.0.0
+opentelemetry-api>=1.45.2,<2.0.0
+PyJWT>=2.15.0,<3.0.0
+python-multipart>=0.0.31
+requests>=2.33.0,<3.0.0
+starlette>=1.3.1,<2.0.0
+urllib3>=2.8.0,<3.0.0

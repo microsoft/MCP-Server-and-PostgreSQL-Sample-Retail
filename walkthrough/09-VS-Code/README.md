@@ -1,5 +1,9 @@
 # VS Code Integration
 
+Build on the previous lesson at your own pace. Allow approximately **45 minutes** for this module; the thirteen modules total **780 minutes (13 hours)** before setup and troubleshooting.
+
+Use the [repository setup guide](../../README.md#getting-started) to run the shipped sample. The extended code and configuration blocks in this lesson are **illustrative design exercises**, not a tested replacement for the checked-in implementation; some omit supporting code or refer to proposed files. Do not copy them over the source files or treat them as evidence of production readiness.
+
 ## 🎯 What This Module Covers
 
 This module provides comprehensive guidance on integrating your MCP server with VS Code to enable natural language queries through AI Chat. You'll learn to configure VS Code for optimal MCP usage, debug server connections, and leverage the full power of AI-assisted database interactions.
@@ -23,104 +27,65 @@ By the end of this module, you will be able to:
 
 ## 🔧 VS Code MCP Configuration
 
+Start from the checked-in [`.vscode/mcp.json`](../../.vscode/mcp.json), which uses top-level `servers`, HTTP connections and `/mcp`. A minimal Seattle profile is shown below; the complete file also contains head office, Redmond and online examples.
+
+Open Copilot Chat, start the chosen connection through **MCP: List Servers**, and use the Chat tool picker to enable its tools. Review trust prompts before accepting them. See the [current VS Code MCP documentation](https://code.visualstudio.com/docs/agent-customization/mcp-servers) if the interface differs in your version; `#zava` is not a required command.
+
 ### Initial Setup and Installation
 
 ```json
-// .vscode/settings.json
 {
-    "mcp.servers": {
-        "retail-mcp-server": {
-            "command": "python",
-            "args": [
-                "-m", "mcp_server.main"
-            ],
-            "env": {
-                "POSTGRES_HOST": "localhost",
-                "POSTGRES_PORT": "5432",
-                "POSTGRES_DB": "retail_db",
-                "POSTGRES_USER": "mcp_user",
-                "POSTGRES_PASSWORD": "${env:POSTGRES_PASSWORD}",
-                "PROJECT_ENDPOINT": "${env:PROJECT_ENDPOINT}",
-                "AZURE_CLIENT_ID": "${env:AZURE_CLIENT_ID}",
-                "AZURE_CLIENT_SECRET": "${env:AZURE_CLIENT_SECRET}",
-                "AZURE_TENANT_ID": "${env:AZURE_TENANT_ID}",
-                "LOG_LEVEL": "INFO",
-                "MCP_SERVER_DEBUG": "false"
-            },
-            "cwd": "${workspaceFolder}",
-            "initializationOptions": {
-                "store_id": "seattle",
-                "enable_semantic_search": true,
-                "enable_analytics": true,
-                "cache_embeddings": true
+    "servers": {
+        "zava-sales-analysis-seattle": {
+            "type": "http",
+            "url": "http://127.0.0.1:8000/mcp",
+            "headers": {
+                "x-rls-user-id": "f47ac10b-58cc-4372-a567-0e02b2c3d479"
             }
         }
     },
-    "mcp.serverTimeout": 30000,
-    "mcp.enableLogging": true,
-    "mcp.logLevel": "info"
+    "inputs": []
 }
 ```
 
+Save this configuration in `.vscode/mcp.json`, not under `mcp.servers` in VS Code settings. The header is a demonstration profile, not a sign-in credential. The additional debugging and workspace examples below are illustrative and are not installed by this sample.
+
 ### Environment Configuration
 
-```bash
-# .env file for development
-POSTGRES_HOST=localhost
-POSTGRES_PORT=5432
-POSTGRES_DB=retail_db
-POSTGRES_USER=mcp_user
-POSTGRES_PASSWORD=your_secure_password
+Use the private `.env` prepared by the root setup instructions; do not replace it with a new set of placeholder credentials. The normal Compose route uses the database hostname from that setup.
 
-# Azure Configuration
-PROJECT_ENDPOINT=https://your-project.openai.azure.com
-AZURE_CLIENT_ID=your-client-id
-AZURE_CLIENT_SECRET=your-client-secret
-AZURE_TENANT_ID=your-tenant-id
+For an optional Python process running directly on your computer, the database is reached through its published local port instead. These are **host-side overrides**, not a complete `.env` file:
 
-# Optional: Azure Key Vault
-AZURE_KEY_VAULT_URL=https://your-keyvault.vault.azure.net/
-
-# Server Configuration
-MCP_SERVER_PORT=8000
-MCP_SERVER_HOST=127.0.0.1
-LOG_LEVEL=INFO
+```dotenv
+POSTGRES_DB_HOST=localhost
+POSTGRES_DB_PORT=5432
+POSTGRES_DB=zava
+EMBEDDING_MODEL_DEPLOYMENT_NAME=text-embedding-3-small
 ```
+
+Keep the existing database password, Azure endpoint, Entra credentials and monitoring configuration. `PROJECT_ENDPOINT`, `MCP_SERVER_DEBUG` and a Key Vault URL do not configure the shipped embedding provider.
 
 ### Workspace Configuration
 
+This optional launch configuration starts the actual `mcp_server.sales_analysis` module using the Python Debugger extension. Choose the Python 3.11 environment with the locked dependencies and keep your credentials in `.env`, not in the launch file.
+
+It overrides only the database hostname for host-side debugging. Do not start it while the Compose MCP process already occupies port 8000. This is a proposed workspace configuration, not a record of a successful debug session.
+
 ```json
-// .vscode/launch.json
 {
     "version": "0.2.0",
     "configurations": [
         {
             "name": "Debug MCP Server",
-            "type": "python",
+            "type": "debugpy",
             "request": "launch",
-            "module": "mcp_server.main",
+            "module": "mcp_server.sales_analysis",
             "console": "integratedTerminal",
             "envFile": "${workspaceFolder}/.env",
             "env": {
-                "MCP_SERVER_DEBUG": "true",
-                "LOG_LEVEL": "DEBUG"
+                "POSTGRES_DB_HOST": "localhost"
             },
-            "args": [],
-            "justMyCode": false,
-            "stopOnEntry": false
-        },
-        {
-            "name": "Test MCP Server",
-            "type": "python",
-            "request": "launch",
-            "module": "pytest",
-            "console": "integratedTerminal",
-            "envFile": "${workspaceFolder}/.env.test",
-            "args": [
-                "tests/",
-                "-v",
-                "--tb=short"
-            ]
+            "justMyCode": false
         }
     ]
 }
@@ -128,91 +93,20 @@ LOG_LEVEL=INFO
 
 ### Task Configuration
 
+A small task can inspect the existing Compose services without pretending to create the missing test or data-generation infrastructure. Save this optional example in `.vscode/tasks.json` if you want a task in your own workspace.
+
+The repository does not ship `scripts/generate_sample_data.py`, `scripts/create_schema.sql` or a runnable pytest suite. Those belong to the separate design exercises; they must not be presented as ready-to-run workspace tasks.
+
 ```json
-// .vscode/tasks.json
 {
     "version": "2.0.0",
     "tasks": [
         {
-            "label": "Start MCP Server",
-            "type": "shell",
-            "command": "python",
-            "args": [
-                "-m", "mcp_server.main"
-            ],
-            "group": "build",
-            "presentation": {
-                "echo": true,
-                "reveal": "always",
-                "focus": false,
-                "panel": "new"
-            },
-            "options": {
-                "env": {
-                    "PYTHONPATH": "${workspaceFolder}"
-                }
-            },
-            "isBackground": true,
-            "problemMatcher": {
-                "pattern": {
-                    "regexp": "^(.*):(\\d+):(\\d+):\\s+(warning|error):\\s+(.*)$",
-                    "file": 1,
-                    "line": 2,
-                    "column": 3,
-                    "severity": 4,
-                    "message": 5
-                },
-                "background": {
-                    "activeOnStart": true,
-                    "beginsPattern": "^.*Starting MCP server.*$",
-                    "endsPattern": "^.*MCP server ready.*$"
-                }
-            }
-        },
-        {
-            "label": "Run Tests",
-            "type": "shell",
-            "command": "python",
-            "args": [
-                "-m", "pytest",
-                "tests/",
-                "-v"
-            ],
-            "group": "test",
-            "presentation": {
-                "echo": true,
-                "reveal": "always",
-                "focus": false,
-                "panel": "shared"
-            }
-        },
-        {
-            "label": "Generate Sample Data",
-            "type": "shell",
-            "command": "python",
-            "args": [
-                "scripts/generate_sample_data.py"
-            ],
-            "group": "build",
-            "presentation": {
-                "echo": true,
-                "reveal": "always",
-                "focus": false,
-                "panel": "shared"
-            }
-        },
-        {
-            "label": "Create Database Schema",
-            "type": "shell",
-            "command": "psql",
-            "args": [
-                "-h", "${env:POSTGRES_HOST}",
-                "-p", "${env:POSTGRES_PORT}",
-                "-U", "${env:POSTGRES_USER}",
-                "-d", "${env:POSTGRES_DB}",
-                "-f", "scripts/create_schema.sql"
-            ],
-            "group": "build"
+            "label": "Inspect retail sample services",
+            "type": "process",
+            "command": "docker",
+            "args": ["compose", "ps"],
+            "problemMatcher": []
         }
     ]
 }
@@ -343,6 +237,8 @@ const retailQueryPatterns: QueryPattern[] = [
 
 ### Chat Response Formatting
 
+This illustrative formatter supports `daily_sales` and `top_products` sales data only. It raises `ValueError` for other sales query types rather than calling missing customer-analysis or generic-table helpers. It is not a shipped chat integration. For local practice, use synthetic rows with the formatter's fields; the actual server returns a different, compact tool-response envelope.
+
 ```python
 # mcp_server/chat/response_formatter.py
 """
@@ -359,17 +255,15 @@ class ChatResponseFormatter:
     def format_sales_data(data: List[Dict[str, Any]], query_type: str) -> str:
         """Format sales data for chat display."""
         
+        if query_type not in {"daily_sales", "top_products"}:
+            raise ValueError("Supported sales query types: daily_sales, top_products")
+
         if not data:
             return "No sales data found for the specified criteria."
         
         if query_type == "daily_sales":
             return ChatResponseFormatter._format_daily_sales(data)
-        elif query_type == "top_products":
-            return ChatResponseFormatter._format_top_products(data)
-        elif query_type == "customer_analysis":
-            return ChatResponseFormatter._format_customer_analysis(data)
-        else:
-            return ChatResponseFormatter._format_generic_table(data)
+        return ChatResponseFormatter._format_top_products(data)
     
     @staticmethod
     def _format_daily_sales(data: List[Dict[str, Any]]) -> str:
@@ -572,6 +466,10 @@ vscode_debug_logger = VSCodeDebugLogger()
 
 ### Connection Troubleshooting
 
+The diagnostic class below is a design exercise, not a supplied debugging script. Its `mcp_server.database` and `mcp_server.server` imports do not exist, and Azure AI Projects is not a locked dependency; do not save and run it as a sample smoke test.
+
+For the existing application, first inspect the Compose state and logs, then use a real MCP client as described in the root setup. The later formatter and custom-extension examples are also proposed components, not built-in Chat features.
+
 ```python
 # scripts/debug_mcp_connection.py
 """
@@ -589,8 +487,8 @@ async def test_database_connection() -> Dict[str, Any]:
     try:
         # Get connection parameters from environment
         connection_params = {
-            'host': os.getenv('POSTGRES_HOST', 'localhost'),
-            'port': int(os.getenv('POSTGRES_PORT', '5432')),
+            'host': os.getenv('POSTGRES_DB_HOST', 'localhost'),
+            'port': int(os.getenv('POSTGRES_DB_PORT', '5432')),
             'database': os.getenv('POSTGRES_DB', 'retail_db'),
             'user': os.getenv('POSTGRES_USER', 'mcp_user'),
             'password': os.getenv('POSTGRES_PASSWORD', '')
@@ -785,58 +683,29 @@ if __name__ == "__main__":
 
 ### Multi-Server Setup
 
+The shipped configuration defines several client profiles for the same HTTP server, not separate Python processes. Enable only the profile needed for a conversation so the assistant does not see duplicate tools from several profiles. These headers select demonstration contexts; they do not authenticate a user.
+
+Save this example in `.vscode/mcp.json`. It uses the same Seattle and Redmond profiles as the checked-in file; there is no separate analytics-server module in this sample.
+
 ```json
-// .vscode/settings.json - Multiple MCP servers
 {
-    "mcp.servers": {
-        "retail-seattle": {
-            "command": "python",
-            "args": ["-m", "mcp_server.main"],
-            "env": {
-                "POSTGRES_HOST": "localhost",
-                "POSTGRES_DB": "retail_db",
-                "POSTGRES_USER": "mcp_user",
-                "POSTGRES_PASSWORD": "${env:POSTGRES_PASSWORD}",
-                "PROJECT_ENDPOINT": "${env:PROJECT_ENDPOINT}",
-                "DEFAULT_STORE_ID": "seattle"
-            },
-            "initializationOptions": {
-                "store_id": "seattle",
-                "server_name": "Seattle Store"
+    "servers": {
+        "zava-sales-analysis-seattle": {
+            "type": "http",
+            "url": "http://127.0.0.1:8000/mcp",
+            "headers": {
+                "x-rls-user-id": "f47ac10b-58cc-4372-a567-0e02b2c3d479"
             }
         },
-        "retail-redmond": {
-            "command": "python",
-            "args": ["-m", "mcp_server.main"],
-            "env": {
-                "POSTGRES_HOST": "localhost",
-                "POSTGRES_DB": "retail_db",
-                "POSTGRES_USER": "mcp_user",
-                "POSTGRES_PASSWORD": "${env:POSTGRES_PASSWORD}",
-                "PROJECT_ENDPOINT": "${env:PROJECT_ENDPOINT}",
-                "DEFAULT_STORE_ID": "redmond"
-            },
-            "initializationOptions": {
-                "store_id": "redmond",
-                "server_name": "Redmond Store"
-            }
-        },
-        "retail-analytics": {
-            "command": "python",
-            "args": ["-m", "mcp_server.analytics_main"],
-            "env": {
-                "POSTGRES_HOST": "localhost",
-                "POSTGRES_DB": "retail_db",
-                "POSTGRES_USER": "analytics_user",
-                "POSTGRES_PASSWORD": "${env:ANALYTICS_PASSWORD}",
-                "PROJECT_ENDPOINT": "${env:PROJECT_ENDPOINT}"
-            },
-            "initializationOptions": {
-                "mode": "analytics",
-                "cross_store_access": true
+        "zava-sales-analysis-redmond": {
+            "type": "http",
+            "url": "http://127.0.0.1:8000/mcp",
+            "headers": {
+                "x-rls-user-id": "e7f8a9b0-c1d2-3e4f-5678-90abcdef1234"
             }
         }
-    }
+    },
+    "inputs": []
 }
 ```
 
@@ -936,7 +805,6 @@ export function deactivate() {}
 ### Extension Package Configuration
 
 ```json
-// package.json for VS Code extension
 {
     "name": "mcp-retail-assistant",
     "displayName": "MCP Retail Assistant",
@@ -1029,18 +897,18 @@ Continue with **[Module 10: Deployment Strategies](../10-Deployment/README.md)**
 
 ### VS Code Development
 - [VS Code Extension API](https://code.visualstudio.com/api) - Official extension development guide
-- [VS Code MCP Documentation](https://code.visualstudio.com/docs/copilot/copilot-extensibility-overview) - MCP integration documentation
+- [VS Code MCP Documentation](https://code.visualstudio.com/docs/agent-customization/mcp-servers) - MCP integration documentation
 - [TypeScript for VS Code](https://code.visualstudio.com/docs/languages/typescript) - TypeScript development in VS Code
 
 ### MCP Protocol
 - [Model Context Protocol Specification](https://modelcontextprotocol.io/specification) - Official MCP specification
-- [MCP Best Practices](https://modelcontextprotocol.io/docs/best-practices) - Implementation best practices
-- [FastMCP Framework](https://github.com/jlowin/fastmcp) - Python MCP implementation
+- [MCP Best Practices](https://modelcontextprotocol.io/specification/latest) - Implementation best practices
+- [FastMCP Framework](https://py.sdk.modelcontextprotocol.io/v1/) - Python MCP implementation
 
 ### Development Tools
 - [Python in VS Code](https://code.visualstudio.com/docs/python/python-tutorial) - Python development setup
-- [Debugging in VS Code](https://code.visualstudio.com/docs/editor/debugging) - Advanced debugging techniques
-- [VS Code Tasks](https://code.visualstudio.com/docs/editor/tasks) - Task automation and configuration
+- [Debugging in VS Code](https://code.visualstudio.com/docs/debugtest/debugging) - Advanced debugging techniques
+- [VS Code Tasks](https://code.visualstudio.com/docs/debugtest/tasks) - Task automation and configuration
 
 ---
 

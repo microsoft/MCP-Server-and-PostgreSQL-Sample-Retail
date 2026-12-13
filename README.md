@@ -1,36 +1,41 @@
 # MCP Server and PostgreSQL Sample - Retail Sales Analysis
 
+Explore how an AI assistant can use Model Context Protocol (MCP) tools to ask questions about a fictional retailer's PostgreSQL data. Start with the setup path below, then use the walkthrough to understand each component at your own pace.
+
+This repository is an educational demonstration, not a production deployment template. Use sample data in an isolated development environment; authentication, authorisation and operational readiness need separate review before any real-world deployment.
 
 ## Learn MCP with Database Integration through Hands-on Examples
 
-[![GitHub contributors](https://img.shields.io/github/contributors/microsoft/MCP-Server-and-PostgreSQL-Sample-Retail.svg)](https://GitHub.com/microsoft/MCP-Server-and-PostgreSQL-Sample-Retail/graphs/contributors)
-[![GitHub issues](https://img.shields.io/github/issues/microsoft/MCP-Server-and-PostgreSQL-Sample-Retail.svg)](https://GitHub.com/microsoft/MCP-Server-and-PostgreSQL-Sample-Retail/issues)
-[![GitHub pull-requests](https://img.shields.io/github/issues-pr/microsoft/MCP-Server-and-PostgreSQL-Sample-Retail.svg)](https://GitHub.com/microsoft/MCP-Server-and-PostgreSQL-Sample-Retail/pulls)
+[![GitHub contributors](https://img.shields.io/github/contributors/microsoft/MCP-Server-and-PostgreSQL-Sample-Retail.svg)](https://github.com/microsoft/MCP-Server-and-PostgreSQL-Sample-Retail/graphs/contributors)
+[![GitHub issues](https://img.shields.io/github/issues/microsoft/MCP-Server-and-PostgreSQL-Sample-Retail.svg)](https://github.com/microsoft/MCP-Server-and-PostgreSQL-Sample-Retail/issues)
+[![GitHub pull-requests](https://img.shields.io/github/issues-pr/microsoft/MCP-Server-and-PostgreSQL-Sample-Retail.svg)](https://github.com/microsoft/MCP-Server-and-PostgreSQL-Sample-Retail/pulls)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square)](http://makeapullrequest.com)
 
-[![Join Azure AI Foundry Discord](https://dcbadge.limes.pink/api/server/ByRwuEEgH4)](https://discord.com/invite/ByRwuEEgH4)
+[![Join Microsoft Foundry Discord](https://dcbadge.limes.pink/api/server/microsoftfoundry)](https://aka.ms/foundry/discord)
 
 Follow these steps to get started using these resources:
 
 1. **Fork the Repository**: Click [here to fork](https://github.com/microsoft/MCP-Server-and-PostgreSQL-Sample-Retail/fork)
 2. **Clone the Repository**: `git clone https://github.com/YOUR-USERNAME/MCP-Server-and-PostgreSQL-Sample-Retail.git`
-3. **Join The Azure AI Foundry Discord**: [Meet experts and fellow developers](https://discord.com/invite/ByRwuEEgH4)
+3. **Join The Microsoft Foundry Discord**: [Meet experts and fellow developers](https://aka.ms/foundry/discord)
 
 ### 🌐 Multi-Language Support
 
-#### Supported via GitHub Action (Automated & Always Up-to-Date)
+#### Translations maintained with [Co-op Translator](https://github.com/Azure/co-op-translator)
 
 [French](./translations/fr/README.md) | [Spanish](./translations/es/README.md) | [German](./translations/de/README.md) | [Russian](./translations/ru/README.md) | [Arabic](./translations/ar/README.md) | [Persian (Farsi)](./translations/fa/README.md) | [Urdu](./translations/ur/README.md) | [Chinese (Simplified)](./translations/zh/README.md) | [Chinese (Traditional, Macau)](./translations/mo/README.md) | [Chinese (Traditional, Hong Kong)](./translations/hk/README.md) | [Chinese (Traditional, Taiwan)](./translations/tw/README.md) | [Japanese](./translations/ja/README.md) | [Korean](./translations/ko/README.md) | [Hindi](./translations/hi/README.md) | [Bengali](./translations/bn/README.md) | [Marathi](./translations/mr/README.md) | [Nepali](./translations/ne/README.md) | [Punjabi (Gurmukhi)](./translations/pa/README.md) | [Portuguese (Portugal)](./translations/pt/README.md) | [Portuguese (Brazil)](./translations/br/README.md) | [Italian](./translations/it/README.md) | [Polish](./translations/pl/README.md) | [Turkish](./translations/tr/README.md) | [Greek](./translations/el/README.md) | [Thai](./translations/th/README.md) | [Swedish](./translations/sv/README.md) | [Danish](./translations/da/README.md) | [Norwegian](./translations/no/README.md) | [Finnish](./translations/fi/README.md) | [Dutch](./translations/nl/README.md) | [Hebrew](./translations/he/README.md) | [Vietnamese](./translations/vi/README.md) | [Indonesian](./translations/id/README.md) | [Malay](./translations/ms/README.md) | [Tagalog (Filipino)](./translations/tl/README.md) | [Swahili](./translations/sw/README.md) | [Hungarian](./translations/hu/README.md) | [Czech](./translations/cs/README.md) | [Slovak](./translations/sk/README.md) | [Romanian](./translations/ro/README.md) | [Bulgarian](./translations/bg/README.md) | [Serbian (Cyrillic)](./translations/sr/README.md) | [Croatian](./translations/hr/README.md) | [Slovenian](./translations/sl/README.md) | [Ukrainian](./translations/uk/README.md) | [Burmese (Myanmar)](./translations/my/README.md)
 
-**If you wish to have additional translations languages supported are listed [here](https://github.com/Azure/co-op-translator/blob/main/getting_started/supported-languages.md)**
+**See the [supported translation languages](https://github.com/Azure/co-op-translator/blob/main/docs/supported-languages.md).** Translations are generated by the repository workflow; contribute corrections to the English source rather than editing generated files.
 
 ## Introduction
 
-This sample demonstrates how to build and deploy a comprehensive **Model Context Protocol (MCP) server** that provides AI assistants with secure, intelligent access to retail sales data through PostgreSQL. The project showcases enterprise-grade features including **Row Level Security (RLS)**, **semantic search capabilities**, and **Azure AI integration** for real-world retail analytics scenarios.
+This sample demonstrates how a **Model Context Protocol (MCP) server** connects AI assistants to fictional retail sales data in PostgreSQL. It introduces **Row Level Security (RLS)**, which filters database rows according to a policy, and **semantic search**, which finds products by the meaning of a description.
+
+Follow the local Docker Compose route first. The longer walkthrough also contains illustrative design exercises; those examples are not all implemented in the running sample.
 
 **Key Use Cases:**
 - **AI-Powered Sales Analytics**: Enable AI assistants to query and analyze retail sales data through natural language
-- **Secure Multi-Tenant Access**: Demonstrate Row Level Security implementation where different store managers can only access their store's data
+- **Row-Level Security Concepts**: Explore store-filtered database policies using demo profiles; these profiles are not user authentication
 - **Semantic Product Search**: Showcase AI-enhanced product discovery using text embeddings
 - **Enterprise Integration**: Illustrate how to integrate MCP servers with Azure services and PostgreSQL databases
 
@@ -40,14 +45,14 @@ This sample demonstrates how to build and deploy a comprehensive **Model Context
 - AI application developers working with retail or e-commerce data
 - Anyone interested in combining AI assistants with enterprise databases
 
-## Join the Azure AI Foundry Discord Community
+## Join the Microsoft Foundry Discord Community
 Share your experiences of MCP and meet the experts and product groups 
 
-[![Azure AI Discord](https://dcbadge.limes.pink/api/server/ByRwuEEgH4)](https://discord.com/invite/ByRwuEEgH4)
+[![Azure AI Discord](https://dcbadge.limes.pink/api/server/microsoftfoundry)](https://aka.ms/foundry/discord)
 
 # Sales Analysis MCP Server
 
-A Model Context Protocol (MCP) server that provides comprehensive customer sales database access for Zava Retail DIY Business. This server enables AI assistants to query and analyze retail sales data through a secure, schema-aware interface.
+A Model Context Protocol (MCP) server that provides customer sales database tools for the fictional Zava Retail DIY business. This server enables AI assistants to explore the sample's schemas and sales data.
 
 ## 📚 Complete Implementation Guide
 
@@ -64,7 +69,7 @@ Perfect for developers who want to understand the implementation details and bui
 
 ## 🤖 What is MCP (Model Context Protocol)?
 
-**Model Context Protocol (MCP)** is an open standard that enables AI assistants to securely access external data sources and tools in real-time. Think of it as a bridge that allows AI models to connect with databases, APIs, file systems, and other resources while maintaining security and control.
+**Model Context Protocol (MCP)** is an open standard that lets AI applications discover and call external tools. Think of it as a shared language between an assistant and a database, API or other service. Applications still need to implement appropriate authentication, permissions and user consent; using MCP does not provide these automatically.
 
 ### Key Benefits:
 - **Real-time Data Access**: AI assistants can query live databases and APIs
@@ -76,7 +81,7 @@ Perfect for developers who want to understand the implementation details and bui
 
 If you're new to Model Context Protocol, we recommend starting with Microsoft's comprehensive beginner resources:
 
-**📖 [MCP for Beginners Guide](https://aka.ms/mcp-for-beginners)**
+**📖 [MCP for Beginners Guide](https://github.com/microsoft/mcp-for-beginners)**
 
 This resource provides:
 - Introduction to MCP concepts and architecture
@@ -89,7 +94,9 @@ Once you understand the basics, return here to explore this advanced retail anal
 
 ## 📚 Comprehensive Learning Guide: /walkthrough
 
-This repository includes a complete **12-module learning walkthrough** that deconstructs this MCP retail server sample into digestible, step-by-step lessons. The walkthrough transforms this working example into a comprehensive educational resource perfect for developers who want to understand how to build production-ready MCP servers with database integration.
+This repository includes a **13-module learning walkthrough**, numbered **00-12**, that explains the MCP retail sample step by step. Distinguish the shipped implementation from the illustrative extensions in the lessons; reading an example does not mean that feature is deployed.
+
+Begin with the introductory modules if MCP is new to you, or follow [Getting Started](#getting-started) to explore the existing application. Allow **13 hours (780 minutes)** for the listed lessons, plus installation, deployment and troubleshooting time.
 
 ### What You'll Learn
 
@@ -98,7 +105,7 @@ The walkthrough covers everything from basic MCP concepts to advanced production
 - **MCP Fundamentals**: Understanding the Model Context Protocol and its real-world applications
 - **Database Integration**: Implementing secure PostgreSQL connectivity with Row Level Security
 - **AI-Enhanced Features**: Adding semantic search capabilities with Azure OpenAI embeddings
-- **Security Implementation**: Enterprise-grade authentication, authorization, and data isolation
+- **Security Concepts**: Authentication, authorisation and data-isolation design exercises
 - **Tool Development**: Building sophisticated MCP tools for data analysis and business intelligence
 - **Testing & Debugging**: Comprehensive testing strategies and debugging techniques
 - **VS Code Integration**: Configuring AI Chat for natural language database queries
@@ -121,11 +128,11 @@ The walkthrough follows a progressive learning structure designed for developers
 | **[07-Semantic-Search](walkthrough/07-Semantic-Search/README.md)** | AI Integration | Azure OpenAI embeddings, vector search, hybrid search strategies | 60 minutes |
 | **[08-Testing](walkthrough/08-Testing/README.md)** | Quality Assurance | Unit testing, integration testing, performance testing, debugging | 75 minutes |
 | **[09-VS-Code](walkthrough/09-VS-Code/README.md)** | Development Experience | VS Code configuration, AI Chat integration, debugging workflows | 45 minutes |
-| **[10-Deployment](walkthrough/10-Deployment/README.md)** | Production Ready | Containerization, Azure Container Apps, CI/CD pipelines, scaling | 90 minutes |
+| **[10-Deployment](walkthrough/10-Deployment/README.md)** | Deployment Exercises | Containerization, Azure Container Apps, CI/CD pipelines, scaling | 90 minutes |
 | **[11-Monitoring](walkthrough/11-Monitoring/README.md)** | Observability | Application Insights, structured logging, performance metrics | 60 minutes |
 | **[12-Best-Practices](walkthrough/12-Best-Practices/README.md)** | Production Excellence | Security hardening, performance optimization, enterprise patterns | 45 minutes |
 
-**Total Learning Time**: ~12-15 hours of comprehensive hands-on learning
+**Total Learning Time**: 13 hours (780 minutes), excluding installation, cloud provisioning and troubleshooting.
 
 ### 🎯 How to Use the Walkthrough
 
@@ -142,7 +149,7 @@ The walkthrough follows a progressive learning structure designed for developers
 **For Production Implementation**:
 1. Focus on Modules 02 (Security), 10 (Deployment), and 11 (Monitoring)
 2. Review Module 12 (Best Practices) for enterprise guidelines
-3. Use the code examples as production-ready templates
+3. Treat the extended code examples as design exercises, not verified production templates.
 
 ### 🚀 Quick Start Options
 
@@ -163,7 +170,7 @@ cd walkthrough/03-Setup
 
 **Option 3: Production Focus** (Enterprise deployment)
 ```bash
-# Focus on production-ready aspects
+# Focus on illustrative aspects
 # Review modules: 02-Security, 10-Deployment, 11-Monitoring, 12-Best-Practices
 ```
 
@@ -182,75 +189,111 @@ cd walkthrough/03-Setup
 
 ### 💡 Learning Tips
 
-1. **Hands-On Approach**: Each module includes working code examples you can run and modify
+1. **Hands-On Approach**: Use the shipped sample for runnable practice and the labelled illustrative snippets for design exercises.
 2. **Progressive Complexity**: Concepts build gradually from simple to advanced
 3. **Real-World Context**: All examples use realistic retail business scenarios
-4. **Production Ready**: Code examples are designed for actual production use
-5. **Community Support**: Join our [Discord community](https://discord.com/invite/ByRwuEEgH4) for help and discussions
+4. **Know the example's scope**: Compare illustrative lesson code with the linked source files before adapting it.
+5. **Community Support**: Join our [Discord community](https://aka.ms/foundry/discord) for help and discussions
 
 ### 🔗 Related Resources
 
-- **[MCP for Beginners](https://aka.ms/mcp-for-beginners)**: Essential background reading
+- **[MCP for Beginners](https://github.com/microsoft/mcp-for-beginners)**: Essential background reading
 - **[Sample Walkthrough](Sample_Walkthrough.md)**: High-level technical overview
-- **[Azure AI Foundry](https://azure.microsoft.com/en-us/products/ai-foundry)**: Cloud platform used in examples
-- **[FastMCP Framework](https://github.com/jlowin/fastmcp)**: Python MCP implementation framework
+- **[Microsoft Foundry](https://azure.microsoft.com/en-us/products/ai-foundry)**: Cloud platform used in examples
+- **[Official MCP Python SDK](https://py.sdk.modelcontextprotocol.io/v1/)**: The MCP 1.x SDK that supplies this sample's `mcp.server.fastmcp.FastMCP`
 
 **Ready to start learning?** Begin with **[Module 00: Introduction](walkthrough/00-Introduction/README.md)** or explore the **[complete walkthrough overview](walkthrough/README.md)**.
 
 ## Prerequisites
 
-1. Docker Desktop installed
-2. Git installed
-3. **Azure CLI**: Install and authenticate with Azure CLI
-4. Access to OpenAI `text-embedding-3-small` model and optionally `gpt-4o-mini` model.
+You can run the application containers without installing Python locally. For local Python development, use Python 3.11 to match the checked-in Dockerfile and install the dependencies from `requirements.lock.txt`, not from a lesson's illustrative package list.
+
+Azure resources incur charges. Before deploying, choose a subscription you are authorised to use, check model quota and region availability, and plan to delete only the disposable resources you create.
+
+• **Local tools**: Install Git, Docker Desktop with Docker Compose v2 or later, and a current VS Code with Copilot Chat and MCP support enabled by your organisation.
+
+• **Azure access**: Install the Azure CLI and sign in. Deployment requires permission to create resources and model deployments; the scripts also create a service principal and an Azure role assignment, which may require additional directory and RBAC permissions.
+
+• **Embedding model**: The scripts target `text-embedding-3-small` version `1`, `GlobalStandard`, in `westus`. Confirm availability and quota for your subscription before deploying.
+
+• **Optional chat model**: The scripts offer the generally available Microsoft Foundry model `gpt-6.1-sol`, version `2026-09-29`, using `GlobalStandard`. It is not used by the four MCP tools, so leave this deployment off unless you need it separately. This is a different cost and quota class from a small chat model; check pricing and access before opting in.
+
+Before deploying, check the exact model versions in the [official lifecycle schedule](https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule) and confirm availability in your subscription and region. **Retirement is not the same as deprecation**: a retirement date does not establish a separate date for entry into the Deprecated stage or guarantee a minimum deprecation window.
+
+The embedding model remains unchanged to preserve the existing **1,536-dimensional** product vectors. Switching embedding models requires regenerating stored vectors, even when the new model has the same vector length. Templates use `NoAutoUpgrade` instead of opting in to each new default version. Monitor lifecycle notices and plan explicit migrations; this setting does not extend model support or override platform retirement policies.
+
+• **azd**: Azure Developer CLI is not required for the recommended route. The separate [`azd/` prototype](azd/README.md) is not a verified end-to-end deployment of this database-backed sample.
 
 ## Getting Started
 
-Open a terminal window and running the following commands:
+Use one path: clone this repository, select your Azure subscription, deploy the embedding resources, check the generated `.env`, start Docker Compose, then connect from VS Code. Return to the cleanup steps when you finish.
 
-1. Authenticate with Azure CLI
+The deployment scripts create chargeable Azure resources. Review their actions and permissions before running them, and use only a disposable environment for this exercise.
+
+1. Clone the repository and enter its root directory:
+
+    ```bash
+    git clone https://github.com/microsoft/MCP-Server-and-PostgreSQL-Sample-Retail.git
+    cd MCP-Server-and-PostgreSQL-Sample-Retail
+    ```
+
+2. Sign in and explicitly select the intended subscription:
 
     ```bash
     az login
+    az account list --output table
+    az account set --subscription "<subscription-name-or-id>"
     ```
 
-2. Clone the repository
+3. Run **one** deployment script below, from `infra/`, and decline the optional chat model unless required. Review the script before running it; it creates chargeable resources and a service principal.
 
-    ```bash
-    git clone https://github.com/gloveboxes/Zava-MCP-Server-and-PostgreSQL-Sample
-    ```
+4. Back in the repository root, review the generated `.env`. Keep it local and never commit or share its contents. Check the PostgreSQL settings, `AZURE_OPENAI_ENDPOINT` and `EMBEDDING_MODEL_DEPLOYMENT_NAME`; embedding access uses Azure Identity credentials, not an `AZURE_OPENAI_API_KEY` setting.
 
-3. Navigate to the project directory
+5. Continue with [Running the MCP Server](#running-the-mcp-server), [Usage](#usage), and [Clean up](#clean-up).
 
-    ```bash
-    cd Zava-MCP-Server-and-PostgreSQL-Sample
-    ```
+### Embedding API and authentication
+
+The embedding provider retains the `AzureOpenAI` Python client and API version `2024-02-01`. Set `AZURE_OPENAI_ENDPOINT` to the inference resource root emitted by your deployment, such as `https://<resource>.openai.azure.com/`. Do not append `/openai/v1/` or use a project URL ending in `/api/projects/<project>`.
+
+The client uses `DefaultAzureCredential` and a Microsoft Entra bearer-token provider for `https://cognitiveservices.azure.com/.default`. The generated service-principal settings configure that credential chain inside the container; an API-key setting alone does not. The request's `model` value is the deployment name from `EMBEDDING_MODEL_DEPLOYMENT_NAME`, not a model catalogue ID chosen at request time.
+
+Keep that deployment on `text-embedding-3-small` version `1`, whose default 1,536 dimensions match the stored product vectors; this client does not explicitly set a `dimensions` parameter. A migration to the newer [Foundry OpenAI v1 API](https://learn.microsoft.com/en-us/azure/foundry/openai/api-version-lifecycle) and latest SDK is a separate follow-up, not included in this maintenance update. See the [official embedding guide](https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/embeddings) before changing the client or stored vectors.
 
 ### Deploy Azure Resources
 
 Run the following scripts to automate the deployment of Azure resources needed for the MCP server.
 
-The deployment scripts will automatically deploy the `text-embedding-3-small` model. During deployment, you'll have the option to also include the `gpt-4o-mini` model. Note that `gpt-4o-mini` is **not required** for this project and is only included for potential future enhancements.
+The deployment scripts provision Foundry resources and the embedding model; they do **not** deploy the local PostgreSQL database or host the MCP server in Azure. The latter two components run through Docker Compose on your machine.
+
+The [official model lifecycle schedule](https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule) lists embedding version `1` as currently generally available, with retirement scheduled for 9 February 2028. This does not promise GA status until retirement. Model dates, subscription eligibility and quota can change; a regional catalogue listing is not a guarantee that deployment will succeed.
 
 **Choose the script for your platform:**
 
 #### Windows (PowerShell)
 
 ```powershell
-# Run from the project root directory
-cd infra && ./deploy.ps1
+# Start in the repository root
+Set-Location infra
+.\deploy.ps1
+Set-Location ..
 ```
 
 #### macOS/Linux (Bash)
 
 ```bash
 # Run from the project root directory
-cd infra && ./deploy.sh
+cd infra
+bash ./deploy.sh
+cd ..
 ```
+
+For azd learning, see [installation](https://github.com/microsoft/AZD-for-beginners/blob/main/docs/chapter-01-foundation/installation.md), [your first deployment](https://github.com/microsoft/AZD-for-beginners/blob/main/docs/chapter-01-foundation/first-project.md), [environment configuration](https://github.com/microsoft/AZD-for-beginners/blob/main/docs/chapter-03-configuration/configuration.md), and [authentication and managed identity](https://github.com/microsoft/AZD-for-beginners/blob/main/docs/chapter-03-configuration/authsecurity.md). These teach azd concepts; they do not establish that the prototype here deploys a working retail stack.
 
 ## Running the MCP Server
 
 The easiest way to run the complete stack (PostgreSQL + MCP Server) is using Docker Compose:
+
+Run commands from the repository root after configuring `.env`. Compose service names are `postgres` and `mcp_server`; `pg17` is the database container's name, not a Compose service name.
 
 ### Start the Stack
 
@@ -265,15 +308,33 @@ docker compose logs -f
 docker compose logs -f mcp_server
 
 # View the PostgreSQL Logs
-docker compose logs -f pg17
+docker compose logs -f postgres
 
 # Stop the stack
-docker compose down -v
+docker compose down
 ```
+
+## Clean up
+
+When you finish exploring, stop the local stack and remove its sample-data volume only if you no longer need it. Keep the Azure resource-group name shown by your deployment so that cleanup targets exactly that disposable environment.
+
+Azure resource deletion is irreversible. Do not delete shared groups or purge resources from other exercises; if you are unsure which resources you created, check with your subscription owner first.
+
+```bash
+# Repository root: removes this Compose project's local database volume
+docker compose down --volumes
+# Delete only the disposable Azure group created for this exercise
+az group delete --name "<your-disposable-resource-group>" --yes
+az group exists --name "<your-disposable-resource-group>"
+```
+
+Wait for `az group exists` to return `false`. The deployment scripts also create an Entra application/service principal outside the resource group: ask its owner to remove that exercise-only identity and credentials if no longer needed. Deleting the resource group alone does not remove that identity.
 
 ## Usage
 
 The following assumes you'll be using the built-in VS Code MCP server support.
+
+MCP connections expose tools to the assistant; they do not authenticate callers or establish production readiness. Use only the fictional sample data for this exercise.
 
 1. Open the project in VS Code. From the terminal, run:
 
@@ -285,8 +346,9 @@ The following assumes you'll be using the built-in VS Code MCP server support.
 
    - Each configuration uses a unique RLS (Row Level Security) user ID
    - These user IDs simulate different store manager identities accessing the database
-   - The RLS system restricts data access based on the manager's assigned store
-   - This mimics real-world scenarios where store managers sign in with different Entra ID accounts
+   - The profiles illustrate store-scoped row-policy scenarios
+   - These are demonstration profiles, not Entra ID sign-in sessions
+   - The file includes head office, Seattle, Redmond and online examples; other locations in the learning material do not automatically add VS Code server entries
 
     ```json
     {
@@ -318,9 +380,11 @@ The following assumes you'll be using the built-in VS Code MCP server support.
 
 ### Open VS Code AI Chat
 
-1. Open AI Chat mode in VS Code
-2. Type **#zava** and select one of the MCP servers you started
-3. Ask questions about the sales data - See sample queries below
+1. Open Copilot Chat and select an agent-capable mode/session with tool access.
+2. Use **MCP: List Servers** in the Command Palette, or the actions shown in `.vscode/mcp.json`, to start the chosen server. Review any trust prompts before accepting them.
+3. Use Chat's tool picker to enable that server's tools, then try the sample queries below. The exact menu labels depend on your VS Code version; `#zava` is not a required setup step.
+
+See the [current VS Code MCP guide](https://code.visualstudio.com/docs/agent-customization/mcp-servers) for configuration and tool-selection details. This sample uses **Streamable HTTP** at `http://127.0.0.1:8000/mcp`, with `"type": "http"` and top-level `"servers"` in `.vscode/mcp.json`.
 
 ### Sample Queries
 
@@ -370,7 +434,7 @@ Execute PostgreSQL queries against the sales database with Row Level Security.
 
 - `postgresql_query` (str): A well-formed PostgreSQL query
 
-**Returns:** Query results formatted as a string (limited to 20 rows for readability)
+**Returns:** A string containing compact JSON: `c` contains column names, `r` contains row arrays and `n` contains the number of returned rows. An empty result can include `msg`; an error can include `err`. Ask for an explicit SQL `LIMIT 20` when a small result is appropriate; the tool description's readability advice is not a guaranteed server-enforced 20-row cap.
 
 **Best Practices:**
 
@@ -384,25 +448,27 @@ Execute PostgreSQL queries against the sales database with Row Level Security.
 
 Get the current UTC date and time in ISO format.
 
-**Returns:** Current UTC date/time in ISO format (YYYY-MM-DDTHH:MM:SS.fffffZ)
+**Returns:** A string such as `Current UTC Date/Time: 2026-12-12T12:34:56.123456+00:00`. The prefix and `+00:00` UTC offset are part of the current implementation; it does not return a bare timestamp ending in `Z`.
 
 ### `semantic_search_products`
 
 Perform a semantic search for products based on user queries.
 
-**Returns:** A list of products matching the search criteria
-
 **Parameters:**
 
-- `query` (str): The search query string
+- `query_description` (str): A natural-language product description, such as `"containers for paint"`
+- `max_rows` (int, default `20`): Requested result count; the provider caps the upper value at `100`
+- `similarity_threshold` (float, default `30.0`): Minimum similarity percentage used by the provider; the tool description recommends `20`-`80`
 
-**Returns:** A list of products matching the search criteria
+**Returns:** A string containing compact JSON (`c`, `r`, `n`), not a Python list. If the Azure endpoint is missing or embedding generation fails, the tool returns an error string. Authentication uses `DefaultAzureCredential` with the `https://cognitiveservices.azure.com/.default` scope; configuring an API-key variable alone does not enable this implementation.
 
 ## Security Features
 
 ### Row Level Security (RLS)
 
-The server implements Row Level Security to ensure users only access data they're authorized to view:
+This educational sample illustrates database row policies and request metadata. Treat the example IDs as demonstration configuration, not as credentials or proof that a caller has signed in.
+
+Before adapting the sample for real data, independently validate authentication, authorisation, database-role privileges and store-by-store isolation. Keep private security concerns on the reporting route in [SECURITY.md](SECURITY.md), not in public issues or comments.
 
 - **HTTP Mode**: Uses `x-rls-user-id` header to identify the requesting user
 
@@ -414,7 +480,7 @@ Each Zava Retail store location has a unique RLS user ID that determines which d
 
 | Store Location | RLS User ID | Description |
 |---------------|-------------|-------------|
-| **Global Access** | `00000000-0000-0000-0000-000000000000` | Default fallback - all store access |
+| **Head office example** | `00000000-0000-0000-0000-000000000000` | Sample fallback identifier; not an authenticated identity |
 | **Seattle** | `f47ac10b-58cc-4372-a567-0e02b2c3d479` | Zava Retail Seattle store data |
 | **Bellevue** | `6ba7b810-9dad-11d1-80b4-00c04fd430c8` | Zava Retail Bellevue store data |
 | **Tacoma** | `a1b2c3d4-e5f6-7890-abcd-ef1234567890` | Zava Retail Tacoma store data |
@@ -426,30 +492,26 @@ Each Zava Retail store location has a unique RLS user ID that determines which d
 
 #### RLS Implementation
 
-When a user connects with a specific store's RLS User ID, they will only see:
+The intended store-scoped learning scenarios cover:
 
 - Customers associated with that store
 - Orders placed at that store location
 - Inventory data for that specific store
 - Store-specific sales and performance metrics
 
-This ensures data isolation between different store locations while maintaining a unified database schema.
+Validate authentication, database permissions and store isolation in your own environment before adapting these scenarios to non-sample data.
 
 ## Architecture
 
-### Application Context
+### Application Lifecycle
 
-The server uses a managed application context with:
-
-- **Database Connection Pool**: Efficient connection management for HTTP mode
-- **Lifecycle Management**: Proper resource cleanup on shutdown
-- **Type Safety**: Strongly typed context with `AppContext` dataclass
+The entry point creates the database and embedding providers, then starts the HTTP server. `run_http_server()` creates one database connection pool and closes it in a `finally` block on shutdown. The shipped entry point does not use the proposed `AppContext` class shown in some design exercises.
 
 ### Request Context
 
-- **Header Extraction**: Secure header parsing for user identification
-- **RLS Integration**: Automatic user ID resolution from request context
-- **Error Handling**: Comprehensive error handling with user-friendly messages
+- **Header Extraction**: Reads the demonstration profile from the HTTP request
+- **RLS Integration**: Passes that profile identifier to the database provider
+- **Error Handling**: Logs caught tool errors and returns error text or compact JSON
 
 ## Database Integration
 
@@ -457,33 +519,30 @@ The server integrates with a PostgreSQL database through the `PostgreSQLSchemaPr
 
 - **Connection Pooling**: Uses async connection pools for scalability
 - **Schema Metadata**: Provides detailed table schema information
-- **Query Execution**: Secure query execution with RLS support
+- **Query Execution**: Executes SQL through the provider with the demonstration profile
 - **Resource Management**: Automatic cleanup of database resources
 
 ## Error Handling
 
-The server implements robust error handling:
+The server includes checks and error handling for common tool inputs:
 
 - **Table Validation**: Ensures only valid table names are accessed
-- **Query Validation**: Validates PostgreSQL queries before execution
+- **Required Parameters**: Checks for empty query and schema-list inputs
 - **Resource Management**: Proper cleanup even during errors
 - **User-Friendly Messages**: Clear error messages for troubleshooting
 
 ## Security Considerations
 
-1. **Row Level Security**: All queries respect RLS policies based on user identity
-2. **Store Data Isolation**: Each store's RLS User ID ensures access only to that store's data
-3. **Input Validation**: Table names and queries are validated before execution
-4. **Resource Limits**: Query results are limited to prevent excessive resource usage
-5. **Connection Security**: Uses secure database connection practices
-6. **User Identity Verification**: Always ensure the correct RLS User ID is used for the intended store location
+Use this repository only as an isolated learning demonstration with fictional data. Header-based profiles are not authenticated identity, and a model-generated query should not be trusted simply because it came through an MCP tool.
+
+For a real application, plan validated caller authentication, server-side identity-to-store mapping, a least-privilege read-only database role, independently verified RLS, bounded queries and private networking. Follow the [MCP authorisation specification](https://modelcontextprotocol.io/specification/latest/basic/authorization) when designing OAuth support; this sample does not implement that migration for you.
 
 ### Important Security Notes
 
 - **Never use production RLS User IDs in development environments**
 - **Always verify the RLS User ID matches the intended store before running queries**
-- **The default UUID (`00000000-0000-0000-0000-000000000000`) provides limited access**
-- **Each store manager should only have access to their store's RLS User ID**
+- **Do not infer access rights from the default UUID or the example IDs**
+- **Validate the complete authentication and database-policy design before using real data**
 
 ## Development
 
@@ -493,14 +552,14 @@ The server implements robust error handling:
 mcp_server/
 ├── sales_analysis.py          # Main MCP server implementation
 ├── sales_analysis_postgres.py # PostgreSQL integration layer
-├── sales_analysis_text_embedding.py # Text embedding for semantic search tool
+├── sales_analysis_text_embeddings.py # Text embedding for semantic search tool
 ```
 
 ### Key Components
 
 - **FastMCP Server**: Modern MCP server implementation with async support
 - **PostgreSQL Provider**: Database abstraction layer with RLS support
-- **Context Management**: Type-safe application and request context handling
+- **Request Context**: MCP request context supplies the demonstration profile header
 - **Tool Registration**: Declarative tool registration with Pydantic validation
 
 ## Contributing
@@ -517,4 +576,4 @@ When contributing to this server:
 
 ---
 
-*This MCP server enables secure, efficient access to Zava Retail sales data for AI-powered analysis and insights.*
+*Use this sample to explore MCP tools and fictional retail data before designing your own production controls.*

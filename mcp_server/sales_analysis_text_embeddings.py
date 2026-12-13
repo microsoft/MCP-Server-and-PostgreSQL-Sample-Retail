@@ -6,9 +6,9 @@ This module provides semantic search functionality for products using Azure Open
 It generates embeddings for user queries and finds similar products using pgvector cosine similarity.
 
 Usage:
-    from customer_sales_semantic_search import SemanticSearchTool
+    from mcp_server.sales_analysis_text_embeddings import SemanticSearchTextEmbedding
 
-    tool = SemanticSearchTool()
+    tool = SemanticSearchTextEmbedding()
     embedding = tool.generate_query_embedding("waterproof electrical box")
 
 Requirements:
@@ -63,7 +63,7 @@ class SemanticSearchTextEmbedding:
             raise ValueError("Azure OpenAI endpoint is not configured")
 
         api_version = "2024-02-01"
-        
+
         # Use DefaultAzureCredential which will use service principal env vars if available
         logger.info("Using Azure AD authentication for Azure OpenAI")
         token_provider = get_bearer_token_provider(

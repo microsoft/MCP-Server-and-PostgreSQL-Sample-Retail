@@ -1,6 +1,16 @@
 # Monitoring and Observability
 
+Build on the previous lesson at your own pace. Allow approximately **60 minutes** for this module; the thirteen modules total **780 minutes (13 hours)** before setup and troubleshooting.
+
+Use the [repository setup guide](../../README.md#getting-started) to run the shipped sample. The extended code and configuration blocks in this lesson are **illustrative design exercises**, not a tested replacement for the checked-in implementation; some omit supporting code or refer to proposed files. Do not copy them over the source files or treat them as evidence of production readiness.
+
+> **Cost and cleanup:** Any Azure deployment in an exercise can incur charges. Use only a dedicated disposable resource group in your chosen subscription, and follow the [cleanup checklist](../../README.md#clean-up). Architecture, security and monitoring examples below are not deployed automatically by this repository.
+
 ## 🎯 What This Module Covers
+
+The running source configures Azure Monitor and instruments Starlette/asyncpg, but the custom metrics collector, alert manager, dashboard and runbooks below are proposed components. The repository does not ship their named Python files, dashboard HTTP routes or an email notification service.
+
+Some sketches require extra packages such as Azure Communication Email, FastAPI or Azure AI Projects that are not in the dependency lock. Parsed workbook JSON or an illustrative alert rule is not evidence that telemetry was ingested or an alert delivered; those checks require a separate authorised runtime exercise.
 
 This module provides comprehensive guidance for implementing monitoring, observability, and alerting for your MCP server in production environments. You'll learn to set up Application Insights, create meaningful dashboards, implement effective alerting, and establish troubleshooting workflows for operational excellence.
 
@@ -1378,7 +1388,7 @@ class DiagnosticsEngine:
             
             # Check required environment variables
             required_vars = [
-                "POSTGRES_HOST", "POSTGRES_PASSWORD",
+                "POSTGRES_DB_HOST", "POSTGRES_PASSWORD",
                 "PROJECT_ENDPOINT", "AZURE_CLIENT_ID"
             ]
             
@@ -1461,8 +1471,8 @@ runbooks:
       - name: "Check database server status"
         action: "Verify PostgreSQL service is running"
         commands:
-          - "docker-compose ps postgres"
-          - "docker-compose logs postgres"
+          - "docker compose ps postgres"
+          - "docker compose logs postgres"
       
       - name: "Test network connectivity"
         action: "Verify network connection to database"
@@ -1478,7 +1488,7 @@ runbooks:
       - name: "Restart services"
         action: "Restart MCP server and database if needed"
         commands:
-          - "docker-compose restart"
+          - "docker compose restart"
     
     escalation:
       - "If issue persists, contact database administrator"
@@ -1492,7 +1502,7 @@ runbooks:
       - name: "Check recent logs"
         action: "Review error logs for patterns"
         commands:
-          - "docker-compose logs mcp_server | grep ERROR | tail -50"
+          - "docker compose logs mcp_server | grep ERROR | tail -50"
       
       - name: "Analyze error types"
         action: "Categorize errors by type and frequency"
@@ -1542,7 +1552,7 @@ runbooks:
 After completing this module, you should have:
 
 ✅ **Application Insights Integration**: Complete telemetry and monitoring setup  
-✅ **Structured Logging**: Production-ready logging with correlation and context  
+✅ **Structured Logging**: Illustrative logging with correlation and context\
 ✅ **Custom Metrics**: Business and technical metrics collection and analysis  
 ✅ **Intelligent Alerting**: Proactive alerting with multiple notification channels  
 ✅ **Operational Dashboards**: Real-time monitoring and business insights  
@@ -1560,18 +1570,17 @@ Continue with **[Module 12: Best Practices and Optimization](../12-Best-Practice
 ## 📚 Additional Resources
 
 ### Azure Monitor
-- [Application Insights Documentation](https://docs.microsoft.com/azure/azure-monitor/app/app-insights-overview) - Complete monitoring guide
-- [KQL Query Reference](https://docs.microsoft.com/azure/data-explorer/kql-quick-reference) - Query language for Application Insights
-- [Azure Monitor Workbooks](https://docs.microsoft.com/azure/azure-monitor/visualize/workbooks-overview) - Custom dashboard creation
+- [Application Insights Documentation](https://learn.microsoft.com/en-us/azure/azure-monitor/app/app-insights-overview) - Complete monitoring guide
+- [KQL Query Reference](https://learn.microsoft.com/en-us/azure/data-explorer/kql-quick-reference) - Query language for Application Insights
+- [Azure Monitor Workbooks](https://learn.microsoft.com/en-us/azure/azure-monitor/visualize/workbooks-overview) - Custom dashboard creation
 
 ### OpenTelemetry
-- [OpenTelemetry Python](https://opentelemetry.io/docs/instrumentation/python/) - Instrumentation guide
+- [OpenTelemetry Python](https://opentelemetry.io/docs/languages/python/) - Instrumentation guide
 - [Distributed Tracing](https://opentelemetry.io/docs/concepts/observability-primer/#distributed-traces) - Tracing concepts
 - [Metrics Collection](https://opentelemetry.io/docs/concepts/observability-primer/#reliability--metrics) - Metrics best practices
 
 ### Operational Excellence
 - [SRE Handbook](https://sre.google/sre-book/table-of-contents/) - Site Reliability Engineering principles
-- [Monitoring Best Practices](https://cloud.google.com/architecture/framework/reliability/monitoring-alerting-logging) - Industry best practices
 - [Incident Response](https://response.pagerduty.com/) - Incident management guide
 
 ---

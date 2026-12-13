@@ -1,5 +1,9 @@
 # ARM Template Deployment Instructions
 
+> **Prototype documentation:** This page describes an experimental deployment path or a historical validation exercise, not a current end-to-end test result. Start with the [azd route's current limitations](../README.md). Do not infer that the retail database, seed restore or MCP tool calls have been validated in Azure.
+
+> **Cost and cleanup:** Use only a dedicated disposable resource group. Review the [cleanup checklist](../../README.md#clean-up) and, for resources created by your own azd environment, use `azd down --force --purge` only after confirming its target.
+
 This document provides instructions for deploying the MCP Retail Analytics infrastructure using the ARM template.
 
 ## 📋 Overview
@@ -9,7 +13,7 @@ The `azuredeploy.json` ARM template provides a complete deployment of:
 - Log Analytics Workspace  
 - Application Insights
 - Azure AI Services (Foundry)
-- OpenAI Model Deployments (GPT-4o-mini, text-embedding-3-small)
+- OpenAI Model Deployments (GPT-6.1 Sol, text-embedding-3-small)
 
 ## 🚀 Deployment Options
 
@@ -17,7 +21,7 @@ The `azuredeploy.json` ARM template provides a complete deployment of:
 
 ```bash
 # Set variables
-LOCATION="westus2"
+LOCATION="westus"
 RESOURCE_PREFIX="mcpretail"
 UNIQUE_SUFFIX="demo"
 
@@ -33,7 +37,7 @@ az deployment sub create \
 
 ```powershell
 # Set variables
-$Location = "westus2"
+$Location = "westus"
 $ResourcePrefix = "mcpretail"
 $UniqueSuffix = "demo"
 
@@ -60,10 +64,10 @@ New-AzSubscriptionDeployment `
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
 | `resourcePrefix` | string | `mcpretail` | Prefix for resource names |
-| `location` | string | `westus2` | Azure region for deployment |
+| `location` | string | `westus` | Azure region for deployment |
 | `uniqueSuffix` | string | Auto-generated | 4-character unique identifier |
 | `aiProjectFriendlyName` | string | `MCP Retail Analytics Project` | Display name for AI project |
-| `aiProjectDescription` | string | Project description | Description shown in Azure AI Foundry |
+| `aiProjectDescription` | string | Project description | Description shown in Microsoft Foundry |
 | `gptModelCapacity` | int | `120` | Token capacity for GPT model |
 | `embeddingModelCapacity` | int | `50` | Token capacity for embedding model |
 | `tags` | object | Default tags | Resource tags for governance |
@@ -76,7 +80,7 @@ The template provides the following outputs:
 |--------|-------------|
 | `subscriptionId` | Azure subscription ID |
 | `resourceGroupName` | Created resource group name |
-| `aiFoundryName` | Azure AI Foundry service name |
+| `aiFoundryName` | Microsoft Foundry service name |
 | `foundryEndpoint` | AI service endpoint URL |
 | `foundryAccountKey` | AI service access key |
 | `deployedModels` | Array of deployed OpenAI models |
@@ -161,7 +165,7 @@ To add additional resources to the ARM template:
 ```bash
 # Validate template before deployment
 az deployment sub validate \
-  --location westus2 \
+  --location westus \
   --template-file azuredeploy.json \
   --parameters @azuredeploy.parameters.json
 ```
@@ -243,4 +247,4 @@ After successful deployment:
 
 ---
 
-For more information, see the [main README](../README.md) or [QUICKSTART guide](../QUICKSTART.md).
+For the prototype's limitations, see the [azd README](../README.md). To run the local sample, use the [repository setup guide](../../README.md#getting-started).

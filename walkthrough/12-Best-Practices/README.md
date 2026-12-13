@@ -1,12 +1,22 @@
 # Best Practices and Optimization
 
+Build on the previous lesson at your own pace. Allow approximately **45 minutes** for this module; the thirteen modules total **780 minutes (13 hours)** before setup and troubleshooting.
+
+Use the [repository setup guide](../../README.md#getting-started) to run the shipped sample. The extended code and configuration blocks in this lesson are **illustrative design exercises**, not a tested replacement for the checked-in implementation; some omit supporting code or refer to proposed files. Do not copy them over the source files or treat them as evidence of production readiness.
+
+> **Cost and cleanup:** Any Azure deployment in an exercise can incur charges. Use only a dedicated disposable resource group in your chosen subscription, and follow the [cleanup checklist](../../README.md#clean-up). Architecture, security and monitoring examples below are not deployed automatically by this repository.
+
 ## 🎯 What This Module Covers
 
-This capstone module consolidates best practices, optimization techniques, and production guidelines for building robust, scalable, and secure MCP servers with database integration. You'll learn from real-world experience and industry standards to ensure your implementation is production-ready.
+The cache, security-manager, encryption, production-configuration and backup classes below are discussion exercises, not components installed in this sample. Several need omitted helpers or additional packages, including Redis and Azure Key Vault; do not copy them into the server as complete production controls.
+
+Likewise, the pipeline and Docker examples depend on proposed build/test assets. Pool sizes, timeouts, cost formulas and expected outcomes in these sketches are not measured defaults or benchmarks for the shipped provider. Start from the actual source and validate each design change independently.
+
+This capstone brings together design practices for database-backed MCP servers. Use the examples to plan changes to a separate exercise implementation; the snippets are not a completed production system.
 
 ## Overview
 
-Building a successful MCP server is more than just getting the code to work. This module covers the essential practices that separate proof-of-concept implementations from production-ready systems that can scale, perform reliably, and maintain security standards.
+Getting a prototype to respond is only the first step. Reliability, performance and access controls need explicit requirements and evidence from real tests, not assumptions based on snippets.
 
 These best practices are derived from real-world deployments, community feedback, and lessons learned from enterprise implementations.
 
@@ -27,11 +37,15 @@ By the end of this module, you will be able to:
 
 #### Connection Pool Optimization
 
+You can inspect this sizing dictionary without opening a database connection. The CPU-based minimum is capped so it cannot exceed the maximum on a large machine. The `server_settings` entries remain administration discussion points, not validated startup settings for the shipped provider.
+
 ```python
+from multiprocessing import cpu_count
+
 # Optimized connection pool configuration
 POOL_CONFIG = {
     # Size configuration
-    "min_size": max(2, cpu_count()),           # At least 2, scale with CPU
+    "min_size": min(20, max(2, cpu_count())),  # Between 2 and the maximum
     "max_size": min(20, cpu_count() * 4),     # Cap at reasonable maximum
     
     # Timing configuration
@@ -130,8 +144,11 @@ RECOMMENDED_INDEXES = [
 
 #### Async Programming Best Practices
 
+The following local exercise uses its own `CircuitBreaker.call` method rather than an omitted decorator. A circuit breaker stops repeated calls temporarily after failures; this small example illustrates that flow but is not installed in the MCP server or a production resilience library.
+
 ```python
 import asyncio
+import time
 from asyncio import Semaphore
 from typing import List, Any
 
@@ -170,10 +187,9 @@ class AsyncOptimizer:
         
         return results
     
-    @circuit_breaker_decorator
     async def resilient_operation(self, operation: callable, *args, **kwargs):
         """Execute operation with circuit breaker protection."""
-        return await operation(*args, **kwargs)
+        return await self.circuit_breaker.call(operation, *args, **kwargs)
 
 # Circuit breaker implementation
 class CircuitBreaker:
@@ -684,7 +700,7 @@ class ProductionConfig:
             "AZURE_TENANT_ID",
             "PROJECT_ENDPOINT",
             "AZURE_OPENAI_ENDPOINT",
-            "POSTGRES_HOST",
+            "POSTGRES_DB_HOST",
             "POSTGRES_PASSWORD",
             "APPLICATIONINSIGHTS_CONNECTION_STRING"
         ]
@@ -987,7 +1003,11 @@ class BackupManager:
 
 ### Community Engagement
 
+This exercise produces contribution guidance and reads checklist flags from supplied metadata. It does not run tests, check conventions or perform a security review; follow the repository's actual contribution and private reporting instructions.
+
 ```python
+from typing import Dict
+
 class CommunityContributor:
     """Tools for community engagement and contribution."""
     
@@ -1011,7 +1031,7 @@ class CommunityContributor:
             },
             
             "community_resources": {
-                "discord": "https://discord.com/invite/ByRwuEEgH4",
+                "discord": "https://aka.ms/foundry/discord",
                 "discussions": "GitHub Discussions for Q&A",
                 "issues": "GitHub Issues for bug reports",
                 "examples": "Share your implementation examples"
@@ -1078,21 +1098,21 @@ Share your achievement:
 
 ### Advanced Topics
 - [PostgreSQL Performance Tuning](https://www.postgresql.org/docs/current/performance-tips.html) - Database optimization
-- [Azure Container Apps Best Practices](https://docs.microsoft.com/azure/container-apps/overview) - Production deployment
+- [Azure Container Apps Best Practices](https://learn.microsoft.com/en-us/azure/container-apps/overview) - Production deployment
 - [Python Async Best Practices](https://docs.python.org/3/library/asyncio-dev.html) - Async programming
 
 ### Security Resources
 - [OWASP Top 10](https://owasp.org/www-project-top-ten/) - Security vulnerabilities
-- [Azure Security Best Practices](https://docs.microsoft.com/azure/security/) - Cloud security
+- [Azure Security Best Practices](https://learn.microsoft.com/en-us/azure/security/) - Cloud security
 - [Python Security Guidelines](https://python.org/dev/security/) - Secure coding
 
 ### Community
-- [MCP Community Discord](https://discord.com/invite/ByRwuEEgH4) - Live discussions
-- [GitHub Discussions](https://github.com/microsoft/MCP-Server-and-PostgreSQL-Sample-Retail/discussions) - Q&A and sharing
+- [Microsoft Foundry Discord](https://aka.ms/foundry/discord) - Foundry community discussions
+- [Repository issues](https://github.com/microsoft/MCP-Server-and-PostgreSQL-Sample-Retail/issues) - Sample questions and reproducible content problems
 - [Stack Overflow](https://stackoverflow.com/questions/tagged/model-context-protocol) - Technical questions
 
 ---
 
-**🎉 Congratulations!** You've completed the comprehensive MCP Database Integration learning path. You now have the knowledge and skills to build production-ready MCP servers that bridge AI assistants with real-world data systems.
+**🎉 Congratulations!** You've completed the comprehensive MCP Database Integration learning path. You now have the knowledge and skills to build illustrative MCP servers that bridge AI assistants with real-world data systems.
 
 **Ready to contribute?** Join our community and help others learn MCP by sharing your experiences, contributing code improvements, or creating additional learning resources.

@@ -1,6 +1,16 @@
 # Environment Setup
 
+Build on the previous lesson at your own pace. Allow approximately **45 minutes** for this module; the thirteen modules total **780 minutes (13 hours)** before setup and troubleshooting.
+
+Use the [repository setup guide](../../README.md#getting-started) to run the shipped sample. The extended code and configuration blocks in this lesson are **illustrative design exercises**, not a tested replacement for the checked-in implementation; some omit supporting code or refer to proposed files. Do not copy them over the source files or treat them as evidence of production readiness.
+
+> **Cost and cleanup:** Any Azure deployment in an exercise can incur charges. Use only a dedicated disposable resource group in your chosen subscription, and follow the [cleanup checklist](../../README.md#clean-up). Architecture, security and monitoring examples below are not deployed automatically by this repository.
+
 ## 🎯 What This Module Covers
+
+Use the checked-in setup files for the running sample. The command examples below have been compared with repository paths and configuration, but have not been executed for every operating system. Follow the relevant vendor's current installation instructions if an OS package or prerequisite is unavailable.
+
+Docker Desktop includes Compose; on Linux, confirm that your Docker installation supplies the Compose plugin with `docker compose version`. Python 3.11 is optional for host-side development, and its package names vary by distribution. JSON support is built into VS Code; the Python extension command below is only needed for Python development.
 
 This hands-on module guides you through setting up a complete development environment for building MCP servers with PostgreSQL integration. You'll configure all necessary tools, deploy Azure resources, and validate your setup before proceeding with implementation.
 
@@ -38,7 +48,7 @@ Before starting, ensure you have:
 - **Network**: Internet connection for downloads and Azure deployment
 
 ### Account Requirements
-- **Azure Subscription**: Free tier is sufficient
+- **Azure Subscription**: Model quota and deployment permissions are required; a free subscription does not guarantee model access or sufficient quota
 - **GitHub Account**: For repository access
 - **Docker Hub Account**: (Optional) For custom image publishing
 
@@ -51,7 +61,7 @@ Docker provides the containerized environment for our development setup.
 #### Windows Installation
 
 1. **Download Docker Desktop**:
-   ```cmd
+   ```powershell
    # Visit https://desktop.docker.com/win/stable/Docker%20Desktop%20Installer.exe
    # Or use Windows Package Manager
    winget install Docker.DockerDesktop
@@ -63,9 +73,9 @@ Docker provides the containerized environment for our development setup.
    - Restart your computer when installation completes
 
 3. **Verify Installation**:
-   ```cmd
+   ```powershell
    docker --version
-   docker-compose --version
+   docker compose --version
    ```
 
 #### macOS Installation
@@ -84,7 +94,7 @@ Docker provides the containerized environment for our development setup.
 3. **Verify Installation**:
    ```bash
    docker --version
-   docker-compose --version
+   docker compose --version
    ```
 
 #### Linux Installation
@@ -101,8 +111,7 @@ Docker provides the containerized environment for our development setup.
 
 2. **Install Docker Compose**:
    ```bash
-   sudo curl -L "https://github.com/docker/compose/releases/latest/download/docker-compose-$(uname -s)-$(uname -m)" -o /usr/local/bin/docker-compose
-   sudo chmod +x /usr/local/bin/docker-compose
+   docker compose version
    ```
 
 ### 2. Install Azure CLI
@@ -111,7 +120,7 @@ The Azure CLI enables Azure resource deployment and management.
 
 #### Windows Installation
 
-```cmd
+```powershell
 # Using Windows Package Manager
 winget install Microsoft.AzureCLI
 
@@ -159,7 +168,7 @@ Git is required for cloning the repository and version control.
 
 #### Windows
 
-```cmd
+```powershell
 # Using Windows Package Manager
 winget install Git.Git
 
@@ -189,7 +198,9 @@ Visual Studio Code provides the integrated development environment with MCP supp
 
 #### Installation
 
-```cmd
+Choose the command for your operating system; these are alternatives, not a single script.
+
+```text
 # Windows
 winget install Microsoft.VisualStudioCode
 
@@ -207,9 +218,6 @@ Install these VS Code extensions:
 ```bash
 # Install via command line
 code --install-extension ms-python.python
-code --install-extension ms-vscode.vscode-json
-code --install-extension ms-azuretools.vscode-docker
-code --install-extension ms-vscode.azure-account
 ```
 
 Or install through VS Code:
@@ -223,11 +231,11 @@ Or install through VS Code:
 
 ### 5. Install Python
 
-Python 3.8+ is required for MCP server development.
+Python 3.11 is required for MCP server development.
 
 #### Windows
 
-```cmd
+```powershell
 # Using Windows Package Manager
 winget install Python.Python.3.11
 
@@ -244,11 +252,8 @@ brew install python@3.11
 #### Linux
 
 ```bash
-# Ubuntu/Debian
-sudo apt update && sudo apt install python3.11 python3.11-pip python3.11-venv
-
-# RHEL/CentOS
-sudo dnf install python3.11 python3.11-pip
+# Check whether the required optional host interpreter is already available
+python3.11 --version
 ```
 
 #### Verify Installation
@@ -275,31 +280,35 @@ ls -la
 
 ### 2. Create Python Virtual Environment
 
+Create an isolated environment only if you are developing the host-side Python process. Check that `python --version` reports Python 3.11 before creating it; the container-only route does not require this step.
+
 ```bash
-# Create virtual environment
 python -m venv mcp-env
-
-# Activate virtual environment
-# Windows
-mcp-env\Scripts\activate
-
-# macOS/Linux
-source mcp-env/bin/activate
-
-# Upgrade pip
-python -m pip install --upgrade pip
 ```
+
+Choose **one** activation command for your shell. In Windows PowerShell, use:
+
+```powershell
+.\mcp-env\Scripts\Activate.ps1
+```
+
+In macOS or Linux Bash, use:
+
+```bash
+source mcp-env/bin/activate
+```
+
+Follow your organisation's script-execution policy if PowerShell blocks activation; do not disable that policy to follow a lesson. The next step installs the checked-in dependency lock into the selected environment.
 
 ### 3. Install Python Dependencies
 
 ```bash
 # Install development dependencies
-pip install -r requirements.lock.txt
+python -m pip install --require-hashes -r requirements.lock.txt
 
-# Verify key packages
-pip list | grep fastmcp
-pip list | grep asyncpg
-pip list | grep azure
+# Verify the official SDK import and dependency consistency
+python -c "from mcp.server.fastmcp import FastMCP; import asyncpg"
+python -m pip check
 ```
 
 ## ☁️ Azure Resource Deployment
@@ -308,12 +317,12 @@ pip list | grep azure
 
 Our MCP server requires these Azure resources:
 
-| **Resource** | **Purpose** | **Estimated Cost** |
+| **Resource** | **Purpose** | **Cost consideration** |
 |--------------|-------------|-------------------|
-| **Azure AI Foundry** | AI model hosting and management | $10-50/month |
-| **OpenAI Deployment** | Text embedding model (text-embedding-3-small) | $5-20/month |
-| **Application Insights** | Monitoring and telemetry | $5-15/month |
-| **Resource Group** | Resource organization | Free |
+| **Microsoft Foundry** | AI model hosting and management | Charges depend on the deployed services and usage |
+| **OpenAI Deployment** | Text embedding model (`text-embedding-3-small`) | Check model and deployment-type pricing for your region |
+| **Application Insights** | Monitoring and telemetry | Ingestion and retention can incur charges |
+| **Resource Group** | Resource organisation | The group is a container; resources inside it can incur charges |
 
 ### 2. Deploy Azure Resources
 
@@ -323,41 +332,27 @@ Our MCP server requires these Azure resources:
 # Navigate to infrastructure directory
 cd infra
 
-# Windows - PowerShell
-./deploy.ps1
-
-# macOS/Linux - Bash
-./deploy.sh
+# Windows PowerShell: run this script only
+# .\deploy.ps1
+# macOS/Linux Bash: run this script only
+bash ./deploy.sh
+# Return to the root before Docker Compose commands
+cd ..
 ```
 
 The deployment script will:
 1. Create a unique resource group
-2. Deploy Azure AI Foundry resources
+2. Deploy Microsoft Foundry resources
 3. Deploy the text-embedding-3-small model
 4. Configure Application Insights
 5. Create a service principal for authentication
 6. Generate `.env` file with configuration
 
-#### Option B: Manual Deployment
+#### Alternative infrastructure designs
 
-If you prefer manual control or the automated script fails:
+The checked-in `infra/main.bicep` has **subscription** scope. Do not pass it to `az deployment group create`, and do not switch deployment routes just because a script reports a quota or permission error.
 
-```bash
-# Set variables
-RESOURCE_GROUP="rg-zava-mcp-$(date +%s)"
-LOCATION="westus2"
-AI_PROJECT_NAME="zava-ai-project"
-
-# Create resource group
-az group create --name $RESOURCE_GROUP --location $LOCATION
-
-# Deploy main template
-az deployment group create \
-  --resource-group $RESOURCE_GROUP \
-  --template-file main.bicep \
-  --parameters location=$LOCATION \
-  --parameters resourcePrefix="zava-mcp"
-```
+Use the [root deployment instructions](../../README.md#deploy-azure-resources) for the recommended route. The separate [azd prototype](../../azd/README.md) is not a verified replacement for deploying the full database-backed sample.
 
 ### 3. Verify Azure Deployment
 
@@ -378,9 +373,8 @@ az cognitiveservices account show \
 
 After deployment, you should have a `.env` file. Verify it contains:
 
-```bash
+```dotenv
 # .env file contents
-PROJECT_ENDPOINT=https://your-project.cognitiveservices.azure.com/
 AZURE_OPENAI_ENDPOINT=https://your-openai.openai.azure.com/
 EMBEDDING_MODEL_DEPLOYMENT_NAME=text-embedding-3-small
 AZURE_CLIENT_ID=your-client-id
@@ -389,8 +383,8 @@ AZURE_TENANT_ID=your-tenant-id
 APPLICATIONINSIGHTS_CONNECTION_STRING=InstrumentationKey=your-key;...
 
 # Database configuration (for development)
-POSTGRES_HOST=localhost
-POSTGRES_PORT=5432
+POSTGRES_DB_HOST=pg17
+POSTGRES_DB_PORT=5432
 POSTGRES_DB=zava
 POSTGRES_USER=postgres
 POSTGRES_PASSWORD=your-secure-password
@@ -400,34 +394,9 @@ POSTGRES_PASSWORD=your-secure-password
 
 ### 1. Understand Docker Composition
 
-Our development environment uses Docker Compose:
+Open the checked-in `docker-compose.yml` rather than creating a second Compose file from a shortened example. It defines service `postgres` (container `pg17`) with pgvector for PostgreSQL 17 and service `mcp_server`, plus the `postgres_data` named volume.
 
-```yaml
-# docker-compose.yml overview
-version: '3.8'
-services:
-  postgres:
-    image: pgvector/pgvector:pg17
-    environment:
-      POSTGRES_DB: zava
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-secure_password}
-    ports:
-      - "5432:5432"
-    volumes:
-      - ./data:/backup_data:ro
-      - ./docker-init:/docker-entrypoint-initdb.d:ro
-    
-  mcp_server:
-    build: .
-    depends_on:
-      postgres:
-        condition: service_healthy
-    ports:
-      - "8000:8000"
-    env_file:
-      - .env
-```
+The file also contains startup dependencies, health-check definitions, environment loading and backup/init mounts that a short overview can easily omit. Run the root file unchanged for the sample; an illustrative YAML fragment is not a replacement for it.
 
 ### 2. Start the Development Environment
 
@@ -436,20 +405,20 @@ services:
 cd /path/to/MCP-Server-and-PostgreSQL-Sample-Retail
 
 # Start the services
-docker-compose up -d
+docker compose up -d
 
 # Check service status
-docker-compose ps
+docker compose ps
 
 # View logs
-docker-compose logs -f
+docker compose logs -f
 ```
 
 ### 3. Verify Database Setup
 
 ```bash
 # Connect to PostgreSQL container
-docker-compose exec postgres psql -U postgres -d zava
+docker compose exec postgres psql -U postgres -d zava
 
 # Check database structure
 \dt retail.*
@@ -466,15 +435,12 @@ SELECT COUNT(*) FROM retail.orders;
 ### 4. Test MCP Server
 
 ```bash
-# Check MCP server health
-curl http://localhost:8000/health
-
-# Test basic MCP endpoint
-curl -X POST http://localhost:8000/mcp \
-  -H "Content-Type: application/json" \
-  -H "x-rls-user-id: 00000000-0000-0000-0000-000000000000" \
-  -d '{"method": "tools/list", "params": {}}'
+# Check the Compose process state and startup logs
+docker compose ps
+docker compose logs --tail 50 mcp_server
 ```
+
+The shipped application does not define `/health` or `/health/detailed` routes. Use a real MCP client, such as VS Code, for protocol-level validation: a bare JSON POST without MCP initialisation and JSON-RPC fields is not a tool-call smoke test.
 
 ## 🔧 VS Code Configuration
 
@@ -482,7 +448,7 @@ curl -X POST http://localhost:8000/mcp \
 
 Create VS Code MCP configuration:
 
-```json
+```jsonc
 // .vscode/mcp.json
 {
     "servers": {
@@ -508,15 +474,12 @@ Create VS Code MCP configuration:
 
 ### 2. Configure Python Environment
 
+If you are developing the optional host-side Python process, use **Python: Select Interpreter** to choose your Python 3.11 virtual environment. Container-only users do not need a local interpreter.
+
+The following optional workspace settings only hide generated files. They do not install a formatter or configure test discovery. Review the testing strategy and missing prerequisites in [Module 08](../08-Testing/README.md#overview), and add development tools deliberately rather than copying retired `python.linting.*` or `python.formatting.provider` settings.
+
 ```json
-// .vscode/settings.json
 {
-    "python.defaultInterpreterPath": "./mcp-env/bin/python",
-    "python.linting.enabled": true,
-    "python.linting.pylintEnabled": true,
-    "python.formatting.provider": "black",
-    "python.testing.pytestEnabled": true,
-    "python.testing.pytestArgs": ["tests"],
     "files.exclude": {
         "**/__pycache__": true,
         "**/.pytest_cache": true,
@@ -534,10 +497,10 @@ Create VS Code MCP configuration:
 
 2. **Open AI Chat**:
    - Press `Ctrl+Shift+P` (Windows/Linux) or `Cmd+Shift+P` (macOS)
-   - Type "AI Chat" and select "AI Chat: Open Chat"
+   - Open Copilot Chat using the current VS Code Chat command
 
 3. **Test MCP Server Connection**:
-   - In AI Chat, type `#zava` and select one of the configured servers
+   - Start the chosen connection with **MCP: List Servers**, then enable its tools in Chat's tool picker
    - Ask: "What tables are available in the database?"
    - You should receive a response listing the retail database tables
 
@@ -545,187 +508,21 @@ Create VS Code MCP configuration:
 
 ### 1. Comprehensive System Check
 
-Run this validation script to verify your setup:
+Begin with small checks so you can identify which component needs attention. These commands inspect the Compose processes and logs; they do not prove that the database is isolated correctly or that an MCP tool call succeeds.
 
 ```bash
-# Create validation script
-cat > validate_setup.py << 'EOF'
-#!/usr/bin/env python3
-"""
-Environment validation script for MCP Server setup.
-"""
-import asyncio
-import os
-import sys
-import subprocess
-import requests
-import asyncpg
-from azure.identity import DefaultAzureCredential
-from azure.ai.projects import AIProjectClient
-
-async def validate_environment():
-    """Comprehensive environment validation."""
-    results = {}
-    
-    # Check Python version
-    python_version = sys.version_info
-    results['python'] = {
-        'status': 'pass' if python_version >= (3, 8) else 'fail',
-        'version': f"{python_version.major}.{python_version.minor}.{python_version.micro}",
-        'required': '3.8+'
-    }
-    
-    # Check required packages
-    required_packages = ['fastmcp', 'asyncpg', 'azure-ai-projects']
-    for package in required_packages:
-        try:
-            __import__(package)
-            results[f'package_{package}'] = {'status': 'pass'}
-        except ImportError:
-            results[f'package_{package}'] = {'status': 'fail', 'error': 'Not installed'}
-    
-    # Check Docker
-    try:
-        result = subprocess.run(['docker', '--version'], capture_output=True, text=True)
-        results['docker'] = {
-            'status': 'pass' if result.returncode == 0 else 'fail',
-            'version': result.stdout.strip() if result.returncode == 0 else 'Not available'
-        }
-    except FileNotFoundError:
-        results['docker'] = {'status': 'fail', 'error': 'Docker not found'}
-    
-    # Check Azure CLI
-    try:
-        result = subprocess.run(['az', '--version'], capture_output=True, text=True)
-        results['azure_cli'] = {
-            'status': 'pass' if result.returncode == 0 else 'fail',
-            'version': result.stdout.split('\n')[0] if result.returncode == 0 else 'Not available'
-        }
-    except FileNotFoundError:
-        results['azure_cli'] = {'status': 'fail', 'error': 'Azure CLI not found'}
-    
-    # Check environment variables
-    required_env_vars = [
-        'PROJECT_ENDPOINT',
-        'AZURE_OPENAI_ENDPOINT',
-        'EMBEDDING_MODEL_DEPLOYMENT_NAME',
-        'AZURE_CLIENT_ID',
-        'AZURE_CLIENT_SECRET',
-        'AZURE_TENANT_ID'
-    ]
-    
-    for var in required_env_vars:
-        value = os.getenv(var)
-        results[f'env_{var}'] = {
-            'status': 'pass' if value else 'fail',
-            'value': '***' if value and 'SECRET' in var else value
-        }
-    
-    # Check database connection
-    try:
-        conn = await asyncpg.connect(
-            host=os.getenv('POSTGRES_HOST', 'localhost'),
-            port=int(os.getenv('POSTGRES_PORT', 5432)),
-            database=os.getenv('POSTGRES_DB', 'zava'),
-            user=os.getenv('POSTGRES_USER', 'postgres'),
-            password=os.getenv('POSTGRES_PASSWORD', 'secure_password')
-        )
-        
-        # Test query
-        result = await conn.fetchval('SELECT COUNT(*) FROM retail.stores')
-        await conn.close()
-        
-        results['database'] = {
-            'status': 'pass',
-            'store_count': result
-        }
-    except Exception as e:
-        results['database'] = {
-            'status': 'fail',
-            'error': str(e)
-        }
-    
-    # Check MCP server
-    try:
-        response = requests.get('http://localhost:8000/health', timeout=5)
-        results['mcp_server'] = {
-            'status': 'pass' if response.status_code == 200 else 'fail',
-            'response': response.json() if response.status_code == 200 else response.text
-        }
-    except Exception as e:
-        results['mcp_server'] = {
-            'status': 'fail',
-            'error': str(e)
-        }
-    
-    # Check Azure AI service
-    try:
-        credential = DefaultAzureCredential()
-        project_client = AIProjectClient(
-            endpoint=os.getenv('PROJECT_ENDPOINT'),
-            credential=credential
-        )
-        
-        # This will fail if credentials are invalid
-        results['azure_ai'] = {'status': 'pass'}
-        
-    except Exception as e:
-        results['azure_ai'] = {
-            'status': 'fail',
-            'error': str(e)
-        }
-    
-    return results
-
-def print_results(results):
-    """Print formatted validation results."""
-    print("🔍 Environment Validation Results\n")
-    print("=" * 50)
-    
-    passed = 0
-    failed = 0
-    
-    for component, result in results.items():
-        status = result.get('status', 'unknown')
-        if status == 'pass':
-            print(f"✅ {component}: PASS")
-            passed += 1
-        else:
-            print(f"❌ {component}: FAIL")
-            if 'error' in result:
-                print(f"   Error: {result['error']}")
-            failed += 1
-    
-    print("\n" + "=" * 50)
-    print(f"Summary: {passed} passed, {failed} failed")
-    
-    if failed > 0:
-        print("\n❗ Please fix the failed components before proceeding.")
-        return False
-    else:
-        print("\n🎉 All validations passed! Your environment is ready.")
-        return True
-
-if __name__ == "__main__":
-    asyncio.run(main())
-
-async def main():
-    results = await validate_environment()
-    success = print_results(results)
-    sys.exit(0 if success else 1)
-
-EOF
-
-# Run validation
-python validate_setup.py
+docker compose ps
+docker compose logs --tail 50 postgres mcp_server
 ```
+
+For protocol validation, connect VS Code as described above, initialise the chosen MCP connection and call a tool. The shipped server has no `/health` HTTP route, and this repository does not include a comprehensive `validate_setup.py` script. Do not treat a container's reported health status as an end-to-end acceptance result.
 
 ### 2. Manual Validation Checklist
 
 **✅ Basic Tools**
 - [ ] Docker version 20.10+ installed and running
 - [ ] Azure CLI 2.40+ installed and authenticated
-- [ ] Python 3.8+ with pip installed
+- [ ] Python 3.11 with pip installed
 - [ ] Git 2.30+ installed
 - [ ] VS Code with required extensions
 
@@ -760,24 +557,20 @@ docker info
 # Check available resources
 docker system df
 
-# Clean up if needed
-docker system prune -f
-
-# Restart Docker Desktop (Windows/macOS)
-# Or restart Docker service (Linux)
-sudo systemctl restart docker
+# Inspect only this project's recent service logs
+docker compose logs --tail 50 postgres mcp_server
 ```
 
 **Problem**: PostgreSQL connection fails
 ```bash
 # Check container logs
-docker-compose logs postgres
+docker compose logs postgres
 
 # Verify container is healthy
-docker-compose ps
+docker compose ps
 
 # Test direct connection
-docker-compose exec postgres psql -U postgres -d zava -c "SELECT 1;"
+docker compose exec postgres psql -U postgres -d zava -c "SELECT 1;"
 ```
 
 ### Azure Deployment Issues
@@ -790,50 +583,51 @@ az account show
 # Verify subscription permissions
 az role assignment list --assignee $(az account show --query user.name -o tsv)
 
-# Check resource provider registration
-az provider register --namespace Microsoft.CognitiveServices
-az provider register --namespace Microsoft.Insights
+# Inspect provider registration; registration changes belong to your administrator
+az provider show --namespace Microsoft.CognitiveServices --query registrationState -o tsv
+az provider show --namespace Microsoft.Insights --query registrationState -o tsv
 ```
 
 **Problem**: AI service authentication fails
-```bash
-# Test service principal
-az login --service-principal \
-  --username $AZURE_CLIENT_ID \
-  --password $AZURE_CLIENT_SECRET \
-  --tenant $AZURE_TENANT_ID
 
-# Verify AI service deployment
+The CLI's current account and the application's Entra identity are separate checks. Values in `.env` are not automatically exported into your terminal. Do not copy a client secret into an `az login` command to diagnose the application.
+
+```bash
+# Inspect the current CLI context without changing it
+az account show --query "{subscription:name,tenant:tenantId}"
+
+# Inspect resources visible to that CLI identity
 az cognitiveservices account list --query "[].{Name:name,Kind:kind,Location:location}"
 ```
+
+For the application, compare the private environment values with the deployment outputs and confirm its identity has the required role on the selected resource. Resource visibility through the CLI does not prove that the application's embedding request will authenticate.
 
 ### Python Environment Issues
 
 **Problem**: Package installation fails
 ```bash
-# Upgrade pip and setuptools
-python -m pip install --upgrade pip setuptools wheel
+# Check the selected interpreter and its installed dependency consistency
+python --version
+python -m pip --version
+python -m pip check
 
-# Clear pip cache
-pip cache purge
-
-# Install packages one by one to identify issues
-pip install fastmcp
-pip install asyncpg
-pip install azure-ai-projects
+# If dependencies are missing, use the repository's locked requirements
+python -m pip install --require-hashes -r requirements.lock.txt
 ```
 
 **Problem**: VS Code can't find Python interpreter
 ```bash
-# Show Python interpreter paths
-which python  # macOS/Linux
-where python  # Windows
+# In macOS/Linux Bash, inspect and activate the intended interpreter
+command -v python
+source mcp-env/bin/activate
+code .
+```
 
-# Activate virtual environment first
-source mcp-env/bin/activate  # macOS/Linux
-mcp-env\Scripts\activate     # Windows
+In Windows PowerShell, use the corresponding commands instead:
 
-# Then open VS Code
+```powershell
+Get-Command python
+.\mcp-env\Scripts\Activate.ps1
 code .
 ```
 
@@ -861,13 +655,13 @@ With your environment ready, continue to **[Module 04: Database Design and Schem
 
 ### Development Tools
 - [Docker Documentation](https://docs.docker.com/) - Complete Docker reference
-- [Azure CLI Reference](https://docs.microsoft.com/cli/azure/) - Azure CLI commands
+- [Azure CLI Reference](https://learn.microsoft.com/en-us/cli/azure/) - Azure CLI commands
 - [VS Code Documentation](https://code.visualstudio.com/docs) - Editor configuration and extensions
 
 ### Azure Services
-- [Azure AI Foundry Documentation](https://docs.microsoft.com/azure/ai-foundry/) - AI service configuration
-- [Azure OpenAI Service](https://docs.microsoft.com/azure/cognitive-services/openai/) - AI model deployment
-- [Application Insights](https://docs.microsoft.com/azure/azure-monitor/app/app-insights-overview) - Monitoring setup
+- [Microsoft Foundry Documentation](https://learn.microsoft.com/en-us/azure/foundry/) - AI service configuration
+- [Azure OpenAI Service](https://learn.microsoft.com/en-us/azure/cognitive-services/openai/) - AI model deployment
+- [Application Insights](https://learn.microsoft.com/en-us/azure/azure-monitor/app/app-insights-overview) - Monitoring setup
 
 ### Python Development
 - [Python Virtual Environments](https://docs.python.org/3/tutorial/venv.html) - Environment management

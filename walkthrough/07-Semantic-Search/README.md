@@ -1,10 +1,20 @@
 # Semantic Search Integration
 
+Build on the previous lesson at your own pace. Allow approximately **60 minutes** for this module; the thirteen modules total **780 minutes (13 hours)** before setup and troubleshooting.
+
+Use the [repository setup guide](../../README.md#getting-started) to run the shipped sample. The extended code and configuration blocks in this lesson are **illustrative design exercises**, not a tested replacement for the checked-in implementation; some omit supporting code or refer to proposed files. Do not copy them over the source files or treat them as evidence of production readiness.
+
 ## 🎯 What This Module Covers
 
 This module provides comprehensive guidance on implementing semantic search capabilities using Azure OpenAI embeddings and PostgreSQL's pgvector extension. You'll learn to build AI-powered product search that understands natural language queries and delivers relevant results based on semantic similarity.
 
 ## Overview
+
+For the existing sample, begin with [sales_analysis_text_embeddings.py](../../mcp_server/sales_analysis_text_embeddings.py). It retains `AzureOpenAI` with API version `2024-02-01` and `DefaultAzureCredential` for Microsoft Entra tokens scoped to `https://cognitiveservices.azure.com/.default`. Set the resource-root `AZURE_OPENAI_ENDPOINT` and `EMBEDDING_MODEL_DEPLOYMENT_NAME` as described in the [root setup guide](../../README.md#embedding-api-and-authentication); a standalone API-key setting does not configure this implementation. The newer Foundry v1 client migration is not included.
+
+The exposed tool accepts `query_description`, `max_rows` and `similarity_threshold`, and returns a string rather than a Python list. Try the description "containers for paint" after completing the root setup; missing endpoint configuration or failed embedding generation produces an error string. Hybrid search, caching and recommendation classes below are illustrative extensions, not shipped features.
+
+The proposed `EmbeddingManager` uses `AIProjectClient` and NumPy, while the shipped provider uses `AzureOpenAI`; Azure AI Projects, NumPy and Redis are not in the locked dependencies. Those sketches also use a separate practice embedding table. The actual database query joins `retail.product_description_embeddings` to `retail.products`; do not run the proposed regeneration pipeline or index changes against the restored sample.
 
 Traditional keyword-based search often fails to capture user intent and semantic meaning. Semantic search using vector embeddings enables natural language queries like "comfortable running shoes for rainy weather" to find relevant products even if those exact words don't appear in product descriptions.
 
@@ -290,7 +300,7 @@ class EmbeddingManager:
 # Global embedding manager instance
 embedding_manager = EmbeddingManager(
     project_endpoint=os.getenv('PROJECT_ENDPOINT'),
-    deployment_name=os.getenv('EMBEDDING_DEPLOYMENT_NAME', 'text-embedding-3-small')
+    deployment_name=os.getenv('EMBEDDING_MODEL_DEPLOYMENT_NAME', 'text-embedding-3-small')
 )
 ```
 
@@ -1462,7 +1472,7 @@ cache_manager = EmbeddingCacheManager()
 After completing this module, you should have:
 
 ✅ **Azure OpenAI Integration**: Complete embedding generation with caching and optimization  
-✅ **Vector Search Implementation**: Production-ready semantic search with pgvector  
+✅ **Vector Search Implementation**: Illustrative semantic search with pgvector\
 ✅ **Hybrid Search Capabilities**: Combined keyword and semantic search for optimal results  
 ✅ **Recommendation Systems**: AI-powered product recommendations using similarity  
 ✅ **Performance Optimization**: Vector index optimization and intelligent caching  
@@ -1480,19 +1490,16 @@ Continue with **[Module 08: Testing and Debugging](../08-Testing/README.md)** to
 ## 📚 Additional Resources
 
 ### Azure OpenAI
-- [Azure OpenAI Service Documentation](https://docs.microsoft.com/azure/cognitive-services/openai/) - Complete service guide
+- [Azure OpenAI Service Documentation](https://learn.microsoft.com/en-us/azure/cognitive-services/openai/) - Complete service guide
 - [Embeddings API Reference](https://platform.openai.com/docs/api-reference/embeddings) - API documentation
-- [Best Practices for Embeddings](https://platform.openai.com/docs/guides/embeddings/what-are-embeddings) - Implementation guidance
+- [Best Practices for Embeddings](https://developers.openai.com/api/docs/guides/embeddings) - Implementation guidance
 
 ### Vector Databases
 - [pgvector Documentation](https://github.com/pgvector/pgvector) - PostgreSQL vector extension
-- [Vector Search Optimization](https://www.pinecone.io/learn/vector-search-optimization/) - Performance tuning
 - [HNSW Algorithm](https://arxiv.org/abs/1603.09320) - Hierarchical navigable small world graphs
 
 ### Semantic Search
 - [Information Retrieval Fundamentals](https://nlp.stanford.edu/IR-book/) - Stanford IR textbook
-- [Vector Search Best Practices](https://weaviate.io/blog/vector-search-best-practices) - Implementation patterns
-- [Hybrid Search Strategies](https://blog.vespa.ai/hybrid-search/) - Combining different search approaches
 
 ---
 

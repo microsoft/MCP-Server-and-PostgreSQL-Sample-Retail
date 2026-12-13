@@ -1,12 +1,18 @@
 # Core Architecture Concepts
 
+Build on the previous lesson at your own pace. Allow approximately **45 minutes** for this module; the thirteen modules total **780 minutes (13 hours)** before setup and troubleshooting.
+
+Use the [repository setup guide](../../README.md#getting-started) to run the shipped sample. The extended code and configuration blocks in this lesson are **illustrative design exercises**, not a tested replacement for the checked-in implementation; some omit supporting code or refer to proposed files. Do not copy them over the source files or treat them as evidence of production readiness.
+
+For a gentler introduction, explore [MCP for Beginners: introduction](https://github.com/microsoft/mcp-for-beginners/tree/main/00-Introduction) and [MCP core concepts](https://github.com/microsoft/mcp-for-beginners/tree/main/01-CoreConcepts). Then return here to connect those ideas to the retail sample.
+
 ## 🎯 What This Module Covers
 
 This module provides an in-depth exploration of MCP server architecture patterns, database design principles, and the technical implementation strategies that power robust, scalable database-integrated AI applications.
 
 ## Overview
 
-Building a production-ready MCP server with database integration requires careful architectural decisions. This module breaks down the key components, design patterns, and technical considerations that make our Zava Retail analytics solution robust, secure, and scalable.
+Designing a database-backed MCP server involves decisions about tools, connections and data access. This module compares the retail sample's structure with proposed extensions so you can understand which components you would need to implement.
 
 You'll understand how each layer interacts, why specific technologies were chosen, and how to apply these patterns to your own MCP implementations.
 
@@ -23,14 +29,18 @@ By the end of this module, you will be able to:
 
 ## 🏗️ MCP Server Architecture Layers
 
-Our MCP server implements a **layered architecture** that separates concerns and promotes maintainability:
+Use these layers to discuss separation of concerns. The `SalesAnalyticsService`, `ConnectionPoolManager` and other classes below are proposed teaching abstractions, not classes shipped in this repository. In the first sketch, `query_executor` is a placeholder for a component you would still need to implement.
+
+Compare the sketches with [sales_analysis.py](../../mcp_server/sales_analysis.py) and [sales_analysis_postgres.py](../../mcp_server/sales_analysis_postgres.py). Do not treat the proposed SQL schema or middleware as a description of the restored database or as a complete production design.
 
 ### Layer 1: Protocol Layer (FastMCP)
 **Responsibility**: Handle MCP protocol communication and message routing
 
 ```python
 # FastMCP server setup
-from fastmcp import FastMCP
+from typing import Annotated
+from mcp.server.fastmcp import Context, FastMCP
+from pydantic import Field
 
 mcp = FastMCP("Zava Retail Analytics")
 
@@ -45,7 +55,7 @@ async def execute_sales_query(
 ```
 
 **Key Features**:
-- **Protocol Compliance**: Full MCP specification support
+- **Protocol Integration**: Tool registration through the official MCP Python SDK
 - **Type Safety**: Pydantic models for request/response validation
 - **Async Support**: Non-blocking I/O for high concurrency
 - **Error Handling**: Standardized error responses
@@ -419,6 +429,8 @@ Robust error handling ensures reliable MCP server operation:
 ### Hierarchical Error Types
 
 ```python
+from typing import Any
+
 class MCPError(Exception):
     """Base MCP server error."""
     def __init__(self, message: str, error_code: str = "MCP_ERROR"):
@@ -637,7 +649,7 @@ Continue with **[Module 02: Security and Multi-Tenancy](../02-Security/README.md
 ## 📚 Additional Resources
 
 ### Architecture Patterns
-- [Clean Architecture in Python](https://github.com/cosmic-python/code) - Architectural patterns for Python applications
+- [Architecture Patterns with Python](https://www.cosmicpython.com/book/preface.html) - Architectural patterns for Python applications
 - [Database Design Patterns](https://en.wikipedia.org/wiki/Database_design) - Relational database design principles
 - [Microservices Patterns](https://microservices.io/patterns/) - Service architecture patterns
 
@@ -649,7 +661,7 @@ Continue with **[Module 02: Security and Multi-Tenancy](../02-Security/README.md
 ### Python Async Patterns
 - [AsyncIO Best Practices](https://docs.python.org/3/library/asyncio.html) - Async programming patterns
 - [FastAPI Architecture](https://fastapi.tiangolo.com/advanced/) - Modern Python web architecture
-- [Pydantic Models](https://pydantic-docs.helpmanual.io/) - Data validation and serialization
+- [Pydantic Models](https://docs.pydantic.dev/latest/) - Data validation and serialization
 
 ---
 
