@@ -279,15 +279,18 @@ The server verifies every caller's identity from a JWT bearer token - it no long
 
     ```bash
     echo "AUTH_DEV_HMAC_SECRET=$(openssl rand -hex 32)" >> .env
-    docker compose restart mcp_server
+    docker compose up -d --force-recreate mcp_server
     ```
+
+    > `docker compose restart` does not reload `env_file`, so the running server would not pick up the new `AUTH_DEV_HMAC_SECRET` and would reject every generated token. Recreating the container applies the updated environment.
 
 2. Mint a token for the store you want to query, using the same secret and one of the [Store-Specific RLS User IDs](#store-specific-rls-user-ids):
 
     ```bash
-    export AUTH_DEV_HMAC_SECRET=<the value you just added to .env>
-    python scripts/generate_dev_token.py --rls-user-id f47ac10b-58cc-4372-a567-0e02b2c3d479
+    docker compose exec mcp_server python scripts/generate_dev_token.py --rls-user-id f47ac10b-58cc-4372-a567-0e02b2c3d479
     ```
+
+    > Run the helper inside the `mcp_server` container so it uses the PyJWT dependency installed in the image and the same `AUTH_DEV_HMAC_SECRET` the server reads from `.env`. A clean host without Python/PyJWT cannot run it directly, and a host-side secret would have to match the container's.
 
 ## Usage
 
