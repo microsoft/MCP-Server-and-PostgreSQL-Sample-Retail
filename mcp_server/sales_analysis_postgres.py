@@ -86,6 +86,26 @@ def _is_read_only_query(sql_query: str) -> bool:
 
     return _first_keyword(body) in ("select", "with")
 
+
+# Submitted SQL must never change session/GUC state. The RLS identity lives in
+# the app.current_rls_user_id GUC, and set_config() can rewrite it mid-query -
+# for example `WITH x AS (SELECT set_config('app.current_rls_user_id','<other
+# store or all-store uuid>', true)) SELECT * FROM retail.customers`. A READ ONLY
+# transaction does not block set_config (it returns text, it is not a write), so
+# without this guard an authenticated store caller could replace the verified
+# identity and read other stores inside a single statement. No legitimate
+# read-only analytics query needs set_config, so the bare identifier is rejected
+# (this also covers a schema-qualified pg_catalog.set_config(...) call). SET and
+# RESET as standalone commands are already rejected: _is_read_only_query only
+# accepts a single statement whose first keyword is SELECT or WITH.
+_FORBIDDEN_SESSION_STATE_RE = re.compile(r"\bset_config\b", re.IGNORECASE)
+
+
+def _mutates_session_state(sql_query: str) -> bool:
+    """True if `sql_query` tries to change session/GUC state (e.g. set_config)."""
+    return bool(_FORBIDDEN_SESSION_STATE_RE.search(sql_query))
+
+
 # Constants - table names without schema prefix (will be added in queries)
 CUSTOMERS_TABLE = "customers"
 PRODUCTS_TABLE = "products"
@@ -95,6 +115,44 @@ STORES_TABLE = "stores"
 CATEGORIES_TABLE = "categories"
 PRODUCT_TYPES_TABLE = "product_types"
 INVENTORY_TABLE = "inventory"
+
+# Read PK/FK constraints from pg_catalog rather than the information_schema
+# views (table_constraints / key_column_usage / constraint_column_usage). Those
+# views only expose constraints on tables the current role owns or holds a
+# privilege *other than* SELECT on, so once the server connects as the
+# least-privilege, SELECT-only store_manager role (see docker-init/init-db.sh)
+# they return nothing and the AI loses every primary key, foreign key, and join
+# hint. The pg_catalog views below are not privilege-filtered that way, so the
+# same SELECT-only grant keeps full schema metadata.
+_PRIMARY_KEY_QUERY = """
+    SELECT a.attname AS column_name
+    FROM pg_catalog.pg_constraint c
+    JOIN pg_catalog.pg_class t ON t.oid = c.conrelid
+    JOIN pg_catalog.pg_namespace n ON n.oid = t.relnamespace
+    JOIN pg_catalog.pg_attribute a
+        ON a.attrelid = t.oid AND a.attnum = ANY (c.conkey)
+    WHERE c.contype = 'p' AND n.nspname = $1 AND t.relname = $2
+    ORDER BY array_position(c.conkey, a.attnum)
+"""
+
+_FOREIGN_KEY_QUERY = """
+    SELECT
+        a.attname AS column_name,
+        ft.relname AS foreign_table_name,
+        fa.attname AS foreign_column_name
+    FROM pg_catalog.pg_constraint c
+    JOIN pg_catalog.pg_class t ON t.oid = c.conrelid
+    JOIN pg_catalog.pg_namespace n ON n.oid = t.relnamespace
+    JOIN pg_catalog.pg_class ft ON ft.oid = c.confrelid
+    JOIN LATERAL unnest(c.conkey, c.confkey) WITH ORDINALITY
+        AS k(local_attnum, foreign_attnum, ord) ON TRUE
+    JOIN pg_catalog.pg_attribute a
+        ON a.attrelid = c.conrelid AND a.attnum = k.local_attnum
+    JOIN pg_catalog.pg_attribute fa
+        ON fa.attrelid = c.confrelid AND fa.attnum = k.foreign_attnum
+    WHERE c.contype = 'f' AND n.nspname = $1 AND t.relname = $2
+    ORDER BY k.ord
+"""
 
 
 class PostgreSQLSchemaProvider:
@@ -342,40 +400,12 @@ class PostgreSQLSchemaProvider:
             )
 
             # Get primary key information
-            primary_keys = await conn.fetch(
-                """SELECT kcu.column_name
-                FROM information_schema.table_constraints tc
-                JOIN information_schema.key_column_usage kcu 
-                    ON tc.constraint_name = kcu.constraint_name
-                    AND tc.table_schema = kcu.table_schema
-                WHERE tc.constraint_type = 'PRIMARY KEY'
-                    AND tc.table_schema = $1 
-                    AND tc.table_name = $2""",
-                schema_name,
-                parsed_table_name,
-            )
+            primary_keys = await conn.fetch(_PRIMARY_KEY_QUERY, schema_name, parsed_table_name)
 
             pk_columns = {row["column_name"] for row in primary_keys}
 
             # Get foreign key information
-            foreign_keys = await conn.fetch(
-                """SELECT 
-                    kcu.column_name,
-                    ccu.table_name AS foreign_table_name,
-                    ccu.column_name AS foreign_column_name
-                FROM information_schema.table_constraints tc
-                JOIN information_schema.key_column_usage kcu 
-                    ON tc.constraint_name = kcu.constraint_name
-                    AND tc.table_schema = kcu.table_schema
-                JOIN information_schema.constraint_column_usage ccu 
-                    ON ccu.constraint_name = tc.constraint_name
-                    AND ccu.table_schema = tc.table_schema
-                WHERE tc.constraint_type = 'FOREIGN KEY'
-                    AND tc.table_schema = $1 
-                    AND tc.table_name = $2""",
-                schema_name,
-                parsed_table_name,
-            )
+            foreign_keys = await conn.fetch(_FOREIGN_KEY_QUERY, schema_name, parsed_table_name)
 
             columns_format = ", ".join(
                 f"{col['column_name']}:{col['data_type']}" for col in columns
@@ -678,40 +708,12 @@ class PostgreSQLSchemaProvider:
         )
 
         # Get primary key information
-        primary_keys = await conn.fetch(
-            """SELECT kcu.column_name
-            FROM information_schema.table_constraints tc
-            JOIN information_schema.key_column_usage kcu 
-                ON tc.constraint_name = kcu.constraint_name
-                AND tc.table_schema = kcu.table_schema
-            WHERE tc.constraint_type = 'PRIMARY KEY'
-                AND tc.table_schema = $1 
-                AND tc.table_name = $2""",
-            schema_name,
-            parsed_table_name,
-        )
+        primary_keys = await conn.fetch(_PRIMARY_KEY_QUERY, schema_name, parsed_table_name)
 
         pk_columns = {row["column_name"] for row in primary_keys}
 
         # Get foreign key information
-        foreign_keys = await conn.fetch(
-            """SELECT 
-                kcu.column_name,
-                ccu.table_name AS foreign_table_name,
-                ccu.column_name AS foreign_column_name
-            FROM information_schema.table_constraints tc
-            JOIN information_schema.key_column_usage kcu 
-                ON tc.constraint_name = kcu.constraint_name
-                AND tc.table_schema = kcu.table_schema
-            JOIN information_schema.constraint_column_usage ccu 
-                ON ccu.constraint_name = tc.constraint_name
-                AND ccu.table_schema = tc.table_schema
-            WHERE tc.constraint_type = 'FOREIGN KEY'
-                AND tc.table_schema = $1 
-                AND tc.table_name = $2""",
-            schema_name,
-            parsed_table_name,
-        )
+        foreign_keys = await conn.fetch(_FOREIGN_KEY_QUERY, schema_name, parsed_table_name)
 
         columns_format = ", ".join(
             f"{col['column_name']}:{col['data_type']}" for col in columns
@@ -816,18 +818,23 @@ class PostgreSQLSchemaProvider:
         Error shape:
           {"err":"...","q":"SELECT ...","c":[],"r":[],"n":0}
 
-        Enforces read-only access in two layers: `sql_query` must parse as a
-        single SELECT/WITH statement (see _is_read_only_query), and the
-        statement itself runs inside a READ ONLY transaction so PostgreSQL
-        rejects any write even if the first check is bypassed.
+        Enforces read-only access in three layers: `sql_query` must parse as a
+        single SELECT/WITH statement (see _is_read_only_query); it must not try
+        to change session/GUC state such as the RLS identity (see
+        _mutates_session_state); and the statement itself runs inside a READ
+        ONLY transaction so PostgreSQL rejects any write even if the first
+        check is bypassed. The verified RLS identity is applied transaction-
+        locally inside that same transaction, so it cannot leak across pooled
+        connections and submitted SQL cannot outlive or replace it.
         """
-        if not _is_read_only_query(sql_query):
+        if not _is_read_only_query(sql_query) or _mutates_session_state(sql_query):
             return json.dumps(
                 {
                     "err": (
                         "Only a single, read-only SELECT/WITH statement is "
-                        "permitted. Writes, DDL, and stacked statements are "
-                        "not allowed."
+                        "permitted. Writes, DDL, stacked statements, and "
+                        "session-state changes (e.g. set_config) are not "
+                        "allowed."
                     ),
                     "q": sql_query,
                     "c": [],
@@ -841,11 +848,15 @@ class PostgreSQLSchemaProvider:
         conn: Optional[asyncpg.Connection] = None
         try:
             conn = await self.get_connection()
-            await conn.execute(
-                "SELECT set_config('app.current_rls_user_id', $1, false)", rls_user_id
-            )
 
             async with conn.transaction(readonly=True):
+                # Apply the verified identity transaction-locally (is_local =
+                # true) so it is scoped to this read-only transaction and
+                # cannot persist on the pooled connection for the next caller.
+                await conn.execute(
+                    "SELECT set_config('app.current_rls_user_id', $1, true)",
+                    rls_user_id,
+                )
                 rows = await conn.fetch(sql_query)
             if not rows:
                 return json.dumps(
