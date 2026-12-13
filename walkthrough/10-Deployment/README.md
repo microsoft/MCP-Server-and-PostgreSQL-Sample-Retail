@@ -1,10 +1,28 @@
 # Deployment Strategies
 
+Build on the previous lesson at your own pace. Allow approximately **90 minutes** for this module; the thirteen modules total **780 minutes (13 hours)** before setup and troubleshooting.
+
+Use the [repository setup guide](../../README.md#getting-started) to run the shipped sample. The extended code and configuration blocks in this lesson are **illustrative design exercises**, not a tested replacement for the checked-in implementation; some omit supporting code or refer to proposed files. Do not copy them over the source files or treat them as evidence of production readiness.
+
+> **Cost and cleanup:** Any Azure deployment in an exercise can incur charges. Use only a dedicated disposable resource group in your chosen subscription, and follow the [cleanup checklist](../../README.md#clean-up). Architecture, security and monitoring examples below are not deployed automatically by this repository.
+
 ## 🎯 What This Module Covers
+
+The Docker, Bicep, pipeline and Kubernetes blocks below describe alternative deployment exercises. They reference supporting files and resources that are not shipped here, including a proposed full-stack test suite, deployment modules and Kubernetes manifests. They are not commands to apply to the existing sample without completing those designs.
+
+Compare them with the root Dockerfile and Compose file, which use `requirements.lock.txt`, the actual entry point and the restored local database. A proposed `/health` route, backup procedure or cloud database is not supplied merely because it appears in an exercise.
 
 This module provides comprehensive guidance on deploying your MCP retail server to production environments using modern containerization and cloud-native approaches. You'll learn to deploy scalable, secure, and monitored MCP servers that can handle enterprise workloads.
 
 ## Overview
+
+For the checked-in sample, the recommended route is [Foundry resources plus local Docker Compose](../../README.md#deploy-azure-resources). The `infra/` scripts provision the AI/monitoring resources; the local Compose services run PostgreSQL and the MCP server. They do not deploy the Container Apps architecture described later in this lesson.
+
+The [`azd/` directory](../../azd/README.md) is a prototype, not a verified full-stack route: its templates do not provision and seed the retail PostgreSQL database. The Container Apps, managed-database, scaling and CI/CD snippets below are design exercises that need their own implementation and validation.
+
+For guided azd learning, start with [installation](https://github.com/microsoft/AZD-for-beginners/blob/main/docs/chapter-01-foundation/installation.md) and [your first deployment](https://github.com/microsoft/AZD-for-beginners/blob/main/docs/chapter-01-foundation/first-project.md). Then explore [environment configuration](https://github.com/microsoft/AZD-for-beginners/blob/main/docs/chapter-03-configuration/configuration.md) and [authentication and managed identity](https://github.com/microsoft/AZD-for-beginners/blob/main/docs/chapter-03-configuration/authsecurity.md) before adapting infrastructure.
+
+Budget for every resource used in an exercise. Confirm the subscription and disposable resource-group name before provisioning, and use the [root cleanup checklist](../../README.md#clean-up) afterwards; for resources created by your own azd environment, confirm its target before using `azd down --force --purge`.
 
 Production deployment of MCP servers requires careful consideration of containerization, orchestration, security, scalability, and monitoring. This module covers deploying to Azure Container Apps with PostgreSQL Flexible Server, implementing CI/CD pipelines, and configuring auto-scaling for variable workloads.
 
@@ -26,7 +44,7 @@ By the end of this module, you will be able to:
 ### Multi-Stage Dockerfile
 
 ```dockerfile
-# Dockerfile - Production-ready multi-stage build
+# Dockerfile - Illustrative multi-stage build
 FROM python:3.11-slim AS builder
 
 # Set build environment
@@ -90,7 +108,7 @@ USER mcp
 EXPOSE 8000
 
 # Default command
-CMD ["python", "-m", "mcp_server.main"]
+CMD ["python", "-m", "mcp_server.sales_analysis"]
 ```
 
 ### Docker Compose for Development
@@ -108,8 +126,8 @@ services:
     ports:
       - "8000:8000"
     environment:
-      - POSTGRES_HOST=postgres
-      - POSTGRES_PORT=5432
+      - POSTGRES_DB_HOST=postgres
+      - POSTGRES_DB_PORT=5432
       - POSTGRES_DB=retail_db
       - POSTGRES_USER=mcp_user
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
@@ -186,7 +204,7 @@ networks:
 ### Production Docker Compose
 
 ```yaml
-# docker-compose.prod.yml - Production environment
+# docker-compose.prod.yml - Proposed production environment
 version: '3.8'
 
 services:
@@ -195,8 +213,8 @@ services:
     ports:
       - "8000:8000"
     environment:
-      - POSTGRES_HOST=${POSTGRES_HOST}
-      - POSTGRES_PORT=${POSTGRES_PORT}
+      - POSTGRES_DB_HOST=${POSTGRES_DB_HOST}
+      - POSTGRES_DB_PORT=${POSTGRES_DB_PORT}
       - POSTGRES_DB=${POSTGRES_DB}
       - POSTGRES_USER=${POSTGRES_USER}
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
@@ -563,8 +581,8 @@ jobs:
           PGPASSWORD=postgres psql -h localhost -U postgres -d retail_test -f scripts/create_schema.sql
           python scripts/generate_sample_data.py --test
         env:
-          POSTGRES_HOST: localhost
-          POSTGRES_PORT: 5432
+          POSTGRES_DB_HOST: localhost
+          POSTGRES_DB_PORT: 5432
           POSTGRES_DB: retail_test
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
@@ -573,8 +591,8 @@ jobs:
         run: |
           pytest tests/ -v --cov=mcp_server --cov-report=xml --cov-report=html
         env:
-          POSTGRES_HOST: localhost
-          POSTGRES_PORT: 5432
+          POSTGRES_DB_HOST: localhost
+          POSTGRES_DB_PORT: 5432
           POSTGRES_DB: retail_test
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
@@ -795,8 +813,8 @@ stages:
               python scripts/generate_sample_data.py --test
             displayName: 'Set up test database'
             env:
-              POSTGRES_HOST: localhost
-              POSTGRES_PORT: 5432
+              POSTGRES_DB_HOST: localhost
+              POSTGRES_DB_PORT: 5432
               POSTGRES_DB: retail_test
               POSTGRES_USER: postgres
               POSTGRES_PASSWORD: postgres
@@ -805,8 +823,8 @@ stages:
               pytest tests/ -v --cov=mcp_server --cov-report=xml --junitxml=test-results.xml
             displayName: 'Run tests'
             env:
-              POSTGRES_HOST: localhost
-              POSTGRES_PORT: 5432
+              POSTGRES_DB_HOST: localhost
+              POSTGRES_DB_PORT: 5432
               POSTGRES_DB: retail_test
               POSTGRES_USER: postgres
               POSTGRES_PASSWORD: postgres
@@ -966,6 +984,8 @@ spec:
 ```
 
 ### Performance Monitoring
+
+This proposed component needs `psutil` in the Python environment running it. The application lock includes that package; a bare Python image does not. Load the block only after installing the application dependencies. Calling `start_monitoring()` starts continuous background tasks, so a bounded example check should use one `_collect_current_metrics()` call instead. Neither the class nor its monitoring loop is started by the shipped server.
 
 ```python
 # mcp_server/monitoring/performance.py
@@ -1338,7 +1358,7 @@ echo "✅ Production environment setup complete!"
 
 After completing this module, you should have:
 
-✅ **Container Strategy**: Production-ready Docker containers with security hardening  
+✅ **Container Strategy**: Illustrative Docker containers with security-hardening exercises\
 ✅ **Cloud Deployment**: Azure Container Apps with auto-scaling and monitoring  
 ✅ **Database Deployment**: PostgreSQL Flexible Server with high availability  
 ✅ **CI/CD Pipelines**: Automated testing, building, and deployment workflows  
@@ -1358,18 +1378,18 @@ Continue with **[Module 11: Monitoring and Observability](../11-Monitoring/READM
 
 ### Container Technologies
 - [Docker Best Practices](https://docs.docker.com/develop/dev-best-practices/) - Official Docker best practices
-- [Azure Container Apps](https://docs.microsoft.com/en-us/azure/container-apps/) - Azure Container Apps documentation
+- [Azure Container Apps](https://learn.microsoft.com/en-us/azure/container-apps/) - Azure Container Apps documentation
 - [Kubernetes Documentation](https://kubernetes.io/docs/) - Kubernetes official documentation
 
 ### CI/CD and DevOps
 - [GitHub Actions](https://docs.github.com/en/actions) - GitHub Actions documentation
-- [Azure DevOps](https://docs.microsoft.com/en-us/azure/devops/) - Azure DevOps services
-- [Infrastructure as Code](https://docs.microsoft.com/en-us/azure/azure-resource-manager/bicep/) - Azure Bicep documentation
+- [Azure DevOps](https://learn.microsoft.com/en-us/azure/devops/) - Azure DevOps services
+- [Infrastructure as Code](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/) - Azure Bicep documentation
 
 ### Security and Monitoring
-- [Azure Security Center](https://docs.microsoft.com/en-us/azure/security-center/) - Azure security recommendations
+- [Azure Security Center](https://learn.microsoft.com/en-us/azure/security-center/) - Azure security recommendations
 - [Container Security](https://kubernetes.io/docs/concepts/security/) - Kubernetes security concepts
-- [Application Insights](https://docs.microsoft.com/en-us/azure/azure-monitor/app/app-insights-overview) - Azure Application Insights
+- [Application Insights](https://learn.microsoft.com/en-us/azure/azure-monitor/app/app-insights-overview) - Azure Application Insights
 
 ---
 

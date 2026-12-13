@@ -1,10 +1,24 @@
 # MCP Server Implementation
 
+Build on the previous lesson at your own pace. Allow approximately **90 minutes** for this module; the thirteen modules total **780 minutes (13 hours)** before setup and troubleshooting.
+
+Use the [repository setup guide](../../README.md#getting-started) to run the shipped sample. The extended code and configuration blocks in this lesson are **illustrative design exercises**, not a tested replacement for the checked-in implementation; some omit supporting code or refer to proposed files. Do not copy them over the source files or treat them as evidence of production readiness.
+
+For a gentler introduction, explore [MCP for Beginners: introduction](https://github.com/microsoft/mcp-for-beginners/tree/main/00-Introduction) and [MCP core concepts](https://github.com/microsoft/mcp-for-beginners/tree/main/01-CoreConcepts). Then return here to connect those ideas to the retail sample.
+
 ## 🎯 What This Module Covers
 
-This hands-on module guides you through implementing a production-ready MCP server using FastMCP framework. You'll build the core server structure, implement database integration, create tools for data access, and establish the foundation for AI-powered retail analytics.
+The large file-named blocks below are **alternative architecture sketches**, not the current contents of those source files. For example, the real configuration class is `Config`, not `MCPServerConfig`; the proposed FastAPI application, lifespan helpers and HTTP health endpoints are not supplied by the running sample.
+
+Start with [the actual entry point](../../mcp_server/sales_analysis.py) and [configuration](../../mcp_server/config.py). Correcting an SDK import does not make the entire alternative design compatible or runnable: its extra dependencies, helper methods and tests still need implementation. Do not replace the checked-in files with these blocks.
+
+This module follows the shipped FastMCP entry point, then uses design exercises to explore configuration, database access and additional tools. Start with the existing server before adapting the proposed components.
 
 ## Overview
+
+The running server imports `FastMCP` from `mcp.server.fastmcp` and starts through `python -m mcp_server.sales_analysis` from the repository root. Its transport is **Streamable HTTP**, with the MCP endpoint at `/mcp`.
+
+The classes and extra services developed later in this lesson are design exercises, not additional files already present in `mcp_server/`. Compare them with [the actual entry point](../../mcp_server/sales_analysis.py) and [database provider](../../mcp_server/sales_analysis_postgres.py) before adapting them.
 
 The MCP server is the heart of our retail analytics solution. It acts as a bridge between AI assistants and the PostgreSQL database, providing secure, intelligent access to business data through a standardized protocol.
 
@@ -74,8 +88,8 @@ class DatabaseConfig:
     def from_env(cls) -> 'DatabaseConfig':
         """Create configuration from environment variables."""
         return cls(
-            host=os.getenv('POSTGRES_HOST', 'localhost'),
-            port=int(os.getenv('POSTGRES_PORT', '5432')),
+            host=os.getenv('POSTGRES_DB_HOST', 'localhost'),
+            port=int(os.getenv('POSTGRES_DB_PORT', '5432')),
             database=os.getenv('POSTGRES_DB', 'zava'),
             user=os.getenv('POSTGRES_USER', 'postgres'),
             password=os.getenv('POSTGRES_PASSWORD', ''),
@@ -556,7 +570,7 @@ import asyncio
 from typing import Dict, Any, List, Annotated
 from contextlib import asynccontextmanager
 
-from fastmcp import FastMCP, Context
+from mcp.server.fastmcp import FastMCP, Context
 from pydantic import Field
 
 from .config import config
@@ -882,20 +896,18 @@ def setup_health_endpoints(app: FastAPI, db_provider) -> None:
    # mcp-env\Scripts\activate   # Windows
    
    # Start server
-   cd mcp_server
-   python sales_analysis.py
+   python -m mcp_server.sales_analysis
    ```
 
-2. **Test Health Endpoints**:
+2. **Inspect Startup**:
    ```bash
-   # Basic health check
-   curl http://localhost:8000/health
-   
-   # Detailed health check
-   curl http://localhost:8000/health/detailed
+   # For the Compose route, inspect the process and startup logs
+   docker compose ps
+   docker compose logs --tail 50 mcp_server
    ```
 
-3. **Test MCP Tools**:
+3. **Understand MCP Requests**:
+   The following legacy request fragments illustrate tool names and arguments only. They are not complete MCP requests: use VS Code or the official SDK to initialise the connection and perform real tool calls. No `/health` or `/health/detailed` route is defined by the shipped server.
    ```bash
    # List available tools
    curl -X POST http://localhost:8000/mcp \
@@ -921,7 +933,7 @@ def setup_health_endpoints(app: FastAPI, db_provider) -> None:
 ### VS Code Integration Testing
 
 1. **Configure VS Code MCP**:
-   ```json
+   ```jsonc
    // .vscode/mcp.json
    {
        "servers": {
@@ -936,7 +948,7 @@ def setup_health_endpoints(app: FastAPI, db_provider) -> None:
 
 2. **Test in AI Chat**:
    - Open VS Code AI Chat
-   - Type `#zava` and select your server
+   - Start the connection with **MCP: List Servers** and enable its tools in Chat's tool picker
    - Ask: "What tables are available?"
    - Ask: "Show me the top 5 stores by number of orders"
 
@@ -1021,8 +1033,8 @@ Continue with **[Module 06: Tool Development](../06-Tools/README.md)** to:
 
 ### FastMCP Framework
 - [FastMCP Documentation](https://github.com/modelcontextprotocol/python-sdk) - Official FastMCP guide
-- [MCP Specification](https://modelcontextprotocol.io/docs/) - Protocol specification
-- [Tool Development Guide](https://modelcontextprotocol.io/docs/tools/) - Creating MCP tools
+- [MCP Specification](https://modelcontextprotocol.io/specification/latest) - Protocol specification
+- [Tools specification](https://modelcontextprotocol.io/specification/latest/server/tools) - Tool schemas and protocol behaviour
 
 ### Database Integration
 - [asyncpg Documentation](https://magicstack.github.io/asyncpg/current/) - PostgreSQL async driver

@@ -1,14 +1,22 @@
 # Database Design and Schema
 
+Build on the previous lesson at your own pace. Allow approximately **60 minutes** for this module; the thirteen modules total **780 minutes (13 hours)** before setup and troubleshooting.
+
+Use the [repository setup guide](../../README.md#getting-started) to run the shipped sample. The extended code and configuration blocks in this lesson are **illustrative design exercises**, not a tested replacement for the checked-in implementation; some omit supporting code or refer to proposed files. Do not copy them over the source files or treat them as evidence of production readiness.
+
 ## 🎯 What This Module Covers
+
+The DDL in this lesson builds a **separate practice schema**. In particular, its `sales_transactions` and `product_embeddings` tables are not the table names used by the shipped query and semantic-search paths. The actual provider uses `retail.orders`/`retail.order_items` and joins `retail.product_description_embeddings.description_embedding` to products.
+
+Treat the generator, tuning, role, backup and recovery examples as design exercises requiring their own disposable database and supporting files. Do not execute them against the restored sample. Use the actual schema-discovery tool for supported tables rather than assuming these DDL definitions are canonical.
 
 This module dives deep into the PostgreSQL database design for the Zava Retail system. You'll learn to implement a comprehensive retail schema with vector search capabilities, multi-tenant data modeling, and Row Level Security (RLS) for data isolation.
 
 ## Overview
 
-The database is the foundation of our MCP server, storing retail data across multiple stores while maintaining strict data isolation. We use PostgreSQL with the pgvector extension to enable semantic search capabilities, allowing customers to find products using natural language queries.
+The sample stores retail data in PostgreSQL and uses the pgvector extension to compare product embeddings. The practice schema below explores how row policies can support store-scoped access.
 
-Our schema follows modern multi-tenant patterns with Row Level Security ensuring users can only access data from their authorized stores. This approach provides enterprise-grade security while maintaining optimal performance.
+A row-policy definition alone does not establish isolation or performance. Validate the caller identity, database roles and connection lifecycle in your own exercise before making those claims.
 
 ## Learning Objectives
 
@@ -933,8 +941,8 @@ $$;
 set -e
 
 # Configuration
-DB_HOST="${POSTGRES_HOST:-localhost}"
-DB_PORT="${POSTGRES_PORT:-5432}"
+DB_HOST="${POSTGRES_DB_HOST:-localhost}"
+DB_PORT="${POSTGRES_DB_PORT:-5432}"
 DB_NAME="${POSTGRES_DB:-retail_db}"
 DB_USER="${POSTGRES_USER:-postgres}"
 BACKUP_DIR="/backups/postgresql"
@@ -1013,8 +1021,8 @@ BACKUP_FILE="$1"
 TARGET_DB="${2:-retail_db_restored}"
 
 # Configuration
-DB_HOST="${POSTGRES_HOST:-localhost}"
-DB_PORT="${POSTGRES_PORT:-5432}"
+DB_HOST="${POSTGRES_DB_HOST:-localhost}"
+DB_PORT="${POSTGRES_DB_PORT:-5432}"
 DB_USER="${POSTGRES_USER:-postgres}"
 
 echo "Starting database restoration..."
@@ -1082,7 +1090,7 @@ After completing this module, you should have:
 
 ✅ **Multi-Tenant Database Design**: Implemented Row Level Security for secure data isolation  
 ✅ **Vector Search Capabilities**: Configured pgvector for semantic product search  
-✅ **Comprehensive Schema**: Created production-ready retail database schema  
+✅ **Comprehensive Schema**: Explored an illustrative retail database schema\
 ✅ **Sample Data Generation**: Built realistic test data for development and testing  
 ✅ **Performance Optimization**: Configured indexes and query optimization  
 ✅ **Backup and Recovery**: Established robust data protection strategies  
@@ -1105,8 +1113,8 @@ Continue with **[Module 05: MCP Server Implementation](../05-MCP-Server/README.m
 
 ### Multi-Tenant Architecture
 - [Row Level Security](https://www.postgresql.org/docs/current/ddl-rowsecurity.html) - PostgreSQL RLS documentation
-- [Multi-Tenant Data Architecture](https://docs.microsoft.com/azure/architecture/patterns/multitenancy) - Azure architecture patterns
-- [Database Security Best Practices](https://www.postgresql.org/docs/current/security.html) - PostgreSQL security guide
+- [Multi-Tenant Data Architecture](https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/overview) - Azure architecture patterns
+- [Database Security Best Practices](https://www.postgresql.org/docs/17/ddl-rowsecurity.html) - PostgreSQL security guide
 
 ### Vector Databases
 - [Vector Search Fundamentals](https://www.pinecone.io/learn/vector-database/) - Understanding vector databases

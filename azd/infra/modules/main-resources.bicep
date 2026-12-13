@@ -11,7 +11,7 @@ param applicationInsightsName string
 @description('Name for Log Analytics Workspace')
 param logAnalyticsWorkspaceName string
 
-@description('Capacity for the GPT-4o-mini model deployment')
+@description('Capacity for the GPT-6.1 Sol model deployment')
 param gptModelCapacity int = 120
 
 @description('Capacity for the text-embedding-3-small model deployment')
@@ -77,21 +77,21 @@ resource aiFoundry 'Microsoft.CognitiveServices/accounts@2023-05-01' = {
   tags: tags
 }
 
-// GPT-4o-mini Model Deployment
+// GPT-6.1 Sol Model Deployment
 resource gptModelDeployment 'Microsoft.CognitiveServices/accounts/deployments@2023-05-01' = {
   parent: aiFoundry
-  name: 'gpt-4o-mini'
+  name: 'gpt-6.1-sol'
   sku: {
     capacity: gptModelCapacity
-    name: 'Standard'
+    name: 'GlobalStandard'
   }
   properties: {
     model: {
-      name: 'gpt-4o-mini'
+      name: 'gpt-6.1-sol'
       format: 'OpenAI'
-      version: '2024-07-18'
+      version: '2026-09-29'
     }
-    versionUpgradeOption: 'OnceNewDefaultVersionAvailable'
+    versionUpgradeOption: 'NoAutoUpgrade'
   }
 }
 
@@ -110,7 +110,7 @@ resource embeddingModelDeployment 'Microsoft.CognitiveServices/accounts/deployme
       format: 'OpenAI'
       version: '1'
     }
-    versionUpgradeOption: 'OnceNewDefaultVersionAvailable'
+    versionUpgradeOption: 'NoAutoUpgrade'
   }
 }
 

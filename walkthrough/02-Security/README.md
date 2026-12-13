@@ -1,8 +1,18 @@
 # Security and Multi-Tenancy
 
+Build on the previous lesson at your own pace. Allow approximately **60 minutes** for this module; the thirteen modules total **780 minutes (13 hours)** before setup and troubleshooting.
+
+Use the [repository setup guide](../../README.md#getting-started) to run the shipped sample. The extended code and configuration blocks in this lesson are **illustrative design exercises**, not a tested replacement for the checked-in implementation; some omit supporting code or refer to proposed files. Do not copy them over the source files or treat them as evidence of production readiness.
+
+> **Cost and cleanup:** Any Azure deployment in an exercise can incur charges. Use only a dedicated disposable resource group in your chosen subscription, and follow the [cleanup checklist](../../README.md#clean-up). Architecture, security and monitoring examples below are not deployed automatically by this repository.
+
 ## 🎯 What This Module Covers
 
-This module provides comprehensive guidance on implementing enterprise-grade security and multi-tenancy for MCP servers. You'll learn to design secure, compliant systems that protect sensitive retail data while enabling flexible access patterns across multiple tenants.
+The authentication, authorisation, audit and test files shown here are **proposed exercises**, not installed middleware or an executed test suite. For example, the repository does not contain `mcp_server/security/` or the proposed security test files; some sketches also need packages such as FastAPI and Azure Key Vault that are not in the lock file.
+
+The SQL policies and their expected test results describe a practice design, not verified policies or results from the restored sample. Do not apply these DDL statements to the sample database. A real deployment needs an independent identity and database-isolation review; these sketches are not completed controls.
+
+This module provides comprehensive guidance on implementing educational security and multi-tenancy for MCP servers. You'll learn to design secure, compliant systems that protect sensitive retail data while enabling flexible access patterns across multiple tenants.
 
 ## Overview
 
@@ -14,7 +24,7 @@ We implement a defense-in-depth strategy combining Azure identity services, Post
 
 By the end of this module, you will be able to:
 
-- **Implement** enterprise-grade Row Level Security for multi-tenant data isolation
+- **Implement** educational Row Level Security for multi-tenant data isolation
 - **Design** secure authentication and authorization patterns with Azure
 - **Configure** comprehensive audit logging for compliance requirements
 - **Apply** defense-in-depth security strategies across all application layers
@@ -1219,14 +1229,14 @@ Continue with **[Module 03: Environment Setup](../03-Setup/README.md)** to:
 ## 📚 Additional Resources
 
 ### Azure Security
-- [Azure Entra ID Documentation](https://docs.microsoft.com/azure/active-directory/) - Complete identity platform guide
-- [Azure Key Vault](https://docs.microsoft.com/azure/key-vault/) - Secrets management service
-- [Azure Security Best Practices](https://docs.microsoft.com/azure/security/fundamentals/best-practices-and-patterns) - Security guidance
+- [Azure Entra ID Documentation](https://learn.microsoft.com/en-us/azure/active-directory/) - Complete identity platform guide
+- [Azure Key Vault](https://learn.microsoft.com/en-us/azure/key-vault/) - Secrets management service
+- [Azure Security Best Practices](https://learn.microsoft.com/en-us/azure/security/fundamentals/best-practices-and-patterns) - Security guidance
 
 ### Database Security
 - [PostgreSQL Row Level Security](https://www.postgresql.org/docs/current/ddl-rowsecurity.html) - Official RLS documentation
-- [Database Security Checklist](https://www.postgresql.org/docs/current/security.html) - PostgreSQL security guide
-- [Multi-Tenant Database Patterns](https://docs.microsoft.com/azure/architecture/patterns/multitenancy) - Architecture patterns
+- [Database Security Checklist](https://www.postgresql.org/docs/17/ddl-rowsecurity.html) - PostgreSQL security guide
+- [Multi-Tenant Database Patterns](https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/overview) - Architecture patterns
 
 ### Security Testing
 - [OWASP Testing Guide](https://owasp.org/www-project-web-security-testing-guide/) - Comprehensive security testing

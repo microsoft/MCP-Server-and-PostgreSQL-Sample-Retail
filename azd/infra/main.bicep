@@ -13,7 +13,7 @@ param aiProjectFriendlyName string = 'MCP Retail Analytics Project'
 @description('Description of your Azure AI resource displayed in Azure AI Foundry')
 param aiProjectDescription string = 'MCP Server for Retail Sales Analysis with PostgreSQL integration'
 
-@description('Capacity for the GPT-4o-mini model deployment')
+@description('Capacity for the GPT-6.1 Sol model deployment')
 param gptModelCapacity int = 120
 
 @description('Capacity for the text-embedding-3-small model deployment')
@@ -76,7 +76,7 @@ output AZURE_RESOURCE_GROUP string = resourceGroup.name
 output AZURE_LOCATION string = location
 output AZURE_OPENAI_ENDPOINT string = infrastructure.outputs.foundryEndpoint
 output AZURE_OPENAI_API_KEY string = infrastructure.outputs.foundryAccountKey
-output AZURE_OPENAI_DEPLOYMENT_NAME string = 'gpt-4o-mini'
+output AZURE_OPENAI_DEPLOYMENT_NAME string = 'gpt-6.1-sol'
 output AZURE_OPENAI_EMBEDDING_DEPLOYMENT_NAME string = 'text-embedding-3-small'
 output APPLICATIONINSIGHTS_CONNECTION_STRING string = infrastructure.outputs.applicationInsightsConnectionString
 output AI_FOUNDRY_NAME string = foundryResourceName

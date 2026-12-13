@@ -1,8 +1,14 @@
 # Azure Developer CLI (azd) Quick Start
 
+This directory is an **experimental deployment prototype**, not a verified one-command deployment of the retail sample. Start with the [recommended root setup path](../README.md#getting-started), which provisions AI resources and runs PostgreSQL and the MCP server locally through Docker Compose.
+
+The azd templates describe Foundry resources, monitoring and a Container Apps environment, but do not provision or restore the retail PostgreSQL database. The example environment variable names also differ from those consumed by the application. Review and complete these integrations before attempting application deployment.
+
 ## 🚀 Deploy with Azure Developer CLI
 
-This project is now fully compatible with Azure Developer CLI (azd) for automated deployment of both infrastructure and the MCP server application.
+The sections below describe the prototype's intended workflow, not evidence that `azd up` succeeds end to end. Historical validation notes in this directory are not a current deployment result.
+
+For hands-on learning, use [azd installation](https://github.com/microsoft/AZD-for-beginners/blob/main/docs/chapter-01-foundation/installation.md), [your first deployment](https://github.com/microsoft/AZD-for-beginners/blob/main/docs/chapter-01-foundation/first-project.md), [environment configuration](https://github.com/microsoft/AZD-for-beginners/blob/main/docs/chapter-03-configuration/configuration.md) and [authentication and managed identity](https://github.com/microsoft/AZD-for-beginners/blob/main/docs/chapter-03-configuration/authsecurity.md).
 
 ### Prerequisites
 
@@ -28,6 +34,8 @@ This project is now fully compatible with Azure Developer CLI (azd) for automate
 
 ### 🎯 One-Command Deployment
 
+> **Prototype only:** Do not treat this block as the recommended setup for the retail sample. Azure resources incur charges; confirm model lifecycle, regional support, quota and a dedicated disposable environment before any deployment.
+
 ```bash
 # Navigate to azd folder
 cd azd
@@ -36,9 +44,9 @@ cd azd
 azd env new <your-environment-name>
 
 # Set your preferred Azure location
-azd env set AZURE_LOCATION westus2
+azd env set AZURE_LOCATION westus
 
-# Deploy everything (infrastructure + application)
+# Prototype workflow: database integration is not supplied
 azd up
 ```
 
@@ -57,9 +65,11 @@ azd show
 # View environment variables
 azd env get-values
 
-# Clean up all resources
-azd down
+# Delete only resources belonging to the confirmed disposable azd environment
+azd down --force --purge
 ```
+
+Verify that the resource group was deleted. Never use cleanup commands against a shared environment, and follow the [root cleanup checklist](../README.md#clean-up) for separately created resources and identities.
 
 ### 📦 What Gets Deployed
 
@@ -71,10 +81,9 @@ azd down
 - Container App Environment
 
 #### **Application**
-- MCP Server (Container App)
-- Health monitoring enabled
-- Environment variables configured
-- Application Insights integration
+- Intended MCP Server Container App definition; not a verified running database-backed application
+- Application environment wiring still needs to match `mcp_server/config.py` and the embedding provider
+- Database provisioning, seed restoration and real MCP tool calls require separate implementation and validation
 
 ### 🌍 Environment Variables
 
@@ -132,6 +141,6 @@ cd ../infra
 
 ### 📚 Learn More
 
-- [Azure Developer CLI Documentation](https://docs.microsoft.com/azure/developer/azure-developer-cli/)
-- [Container Apps Documentation](https://docs.microsoft.com/azure/container-apps/)
-- [Azure AI Services Documentation](https://docs.microsoft.com/azure/ai-services/)
+- [Azure Developer CLI Documentation](https://learn.microsoft.com/en-us/azure/developer/azure-developer-cli/)
+- [Container Apps Documentation](https://learn.microsoft.com/en-us/azure/container-apps/)
+- [Azure AI Services Documentation](https://learn.microsoft.com/en-us/azure/ai-services/)

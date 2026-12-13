@@ -1,7 +1,7 @@
 Write-Host "Deploying the Azure resources..."
 
 # --- Prompt for GPT model deployment ---
-$deployGpt = Read-Host "Do you want to deploy the GPT-4o-mini model? (y/N)"
+$deployGpt = Read-Host "Do you want to deploy the GPT-6.1 Sol model? (y/N)"
 $includeGptModel = $deployGpt -match '^[Yy]'
 
 # --- Parameters (match deploy.sh) ---
@@ -16,13 +16,13 @@ $DEPLOYMENT_NAME = "azure-zava-mcp-server-$(Get-Date -Format 'yyyyMMddHHmmss')"
 
 # --- Configure models array based on user choice ---
 $modelsJson = if ($includeGptModel) {
-    Write-Host "Including both GPT-4o-mini and text-embedding-3-small models"
+    Write-Host "Including both GPT-6.1 Sol and text-embedding-3-small models"
     @'
 [
   {
-    "name": "gpt-4o-mini",
+    "name": "gpt-6.1-sol",
     "format": "OpenAI",
-    "version": "2024-07-18",
+    "version": "2026-09-29",
     "skuName": "GlobalStandard",
     "capacity": 120
   },
@@ -160,9 +160,9 @@ if (Test-Path $ENV_FILE_PATH) { Remove-Item -Path $ENV_FILE_PATH -Force }
 
 # Configure GPT model deployment name based on what was deployed
 $gptModelLine = if ($includeGptModel) {
-    'GPT_MODEL_DEPLOYMENT_NAME="gpt-4o-mini"'
+    'GPT_MODEL_DEPLOYMENT_NAME="gpt-6.1-sol"'
 } else {
-    '# GPT_MODEL_DEPLOYMENT_NAME="gpt-4o-mini"  # Not deployed'
+    '# GPT_MODEL_DEPLOYMENT_NAME="gpt-6.1-sol"  # Not deployed'
 }
 
 @"
@@ -283,7 +283,7 @@ Write-Host "  Foundry Resource: $AI_FOUNDRY_NAME"
 Write-Host "  Application Insights: $APPLICATION_INSIGHTS_NAME"
 Write-Host "  Text Embedding Model Deployment: text-embedding-3-small"
 if ($includeGptModel) {
-    Write-Host "  GPT Model Deployment: gpt-4o-mini"
+    Write-Host "  GPT Model Deployment: gpt-6.1-sol"
 } else {
     Write-Host "  GPT Model Deployment: Not deployed (skipped by user choice)"
 }

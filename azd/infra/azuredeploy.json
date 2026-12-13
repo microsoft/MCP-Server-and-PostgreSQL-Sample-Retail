@@ -10,7 +10,7 @@
       "metadata": {
         "description": "Location into which all resources will be deployed."
       },
-      "defaultValue": "westus2",
+      "defaultValue": "westus",
       "allowedValues": ["eastus", "eastus2", "westus", "westus2", "centralus", "northcentralus", "southcentralus", "westcentralus", "swedencentral"]
     },
     "uniqueSuffix": {
@@ -64,7 +64,7 @@
     "resourceGroupName": "rg-mcpretail-demo001",
     "accountName": "[concat('aifoundry-', parameters('uniqueSuffix'))]",
     "projectName": "[concat('project-', parameters('uniqueSuffix'))]",
-    "gptDeploymentName": "[concat('gpt-4o-mini-', parameters('uniqueSuffix'))]",
+    "gptDeploymentName": "[concat('gpt-6.1-sol-', parameters('uniqueSuffix'))]",
     "textEmbeddingDeploymentName": "[concat('text-embedding-3-small-', parameters('uniqueSuffix'))]",
     "applicationInsightsName": "[concat('appi-mcpretail-', parameters('uniqueSuffix'))]",
     "logAnalyticsWorkspaceName": "[concat('law-mcpretail-', parameters('uniqueSuffix'))]"
@@ -110,7 +110,7 @@
           "variables": {
             "accountName": "[concat('aifoundry-', uniqueString(resourceGroup().id))]",
             "projectName": "[concat('project-', uniqueString(resourceGroup().id))]",
-            "gptDeploymentName": "[concat('gpt-4o-mini-', uniqueString(resourceGroup().id))]",
+            "gptDeploymentName": "[concat('gpt-6.1-sol-', uniqueString(resourceGroup().id))]",
             "textEmbeddingDeploymentName": "[concat('text-embedding-3-small-', uniqueString(resourceGroup().id))]",
             "applicationInsightsName": "[concat('appi-mcpretail-', uniqueString(resourceGroup().id))]",
             "logAnalyticsWorkspaceName": "[concat('law-mcpretail-', uniqueString(resourceGroup().id))]"
@@ -206,10 +206,10 @@
               "properties": {
                 "model": {
                   "format": "OpenAI",
-                  "name": "gpt-4o-mini",
-                  "version": "2024-07-18"
+                  "name": "gpt-6.1-sol",
+                  "version": "2026-09-29"
                 },
-                "versionUpgradeOption": "OnceNewDefaultVersionAvailable",
+                "versionUpgradeOption": "NoAutoUpgrade",
                 "currentCapacity": "[parameters('gptModelCapacity')]",
                 "raiPolicyName": "Microsoft.DefaultV2"
               }
@@ -232,7 +232,7 @@
                   "name": "text-embedding-3-small",
                   "version": "1"
                 },
-                "versionUpgradeOption": "OnceNewDefaultVersionAvailable",
+                "versionUpgradeOption": "NoAutoUpgrade",
                 "currentCapacity": "[parameters('embeddingModelCapacity')]",
                 "raiPolicyName": "Microsoft.DefaultV2"
               }
@@ -317,7 +317,7 @@
       "type": "array",
       "value": [
         {
-          "name": "gpt-4o-mini",
+          "name": "gpt-6.1-sol",
           "deploymentName": "[reference('infrastructure-deployment').outputs.gptDeploymentName.value]"
         },
         {

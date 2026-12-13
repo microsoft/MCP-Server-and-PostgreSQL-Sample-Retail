@@ -1,5 +1,9 @@
 # Infrastructure Templates
 
+> **Prototype documentation:** This page describes an experimental deployment path or a historical validation exercise, not a current end-to-end test result. Start with the [azd route's current limitations](../README.md). Do not infer that the retail database, seed restore or MCP tool calls have been validated in Azure.
+
+> **Cost and cleanup:** Use only a dedicated disposable resource group. Review the [cleanup checklist](../../README.md#clean-up) and, for resources created by your own azd environment, use `azd down --force --purge` only after confirming its target.
+
 This folder contains the infrastructure deployment templates for the MCP Retail Analytics project.
 
 ## 📁 Files Overview
@@ -17,7 +21,7 @@ This folder contains the infrastructure deployment templates for the MCP Retail 
 Complete deployment with resource group creation:
 ```bash
 az deployment sub create \
-  --location westus2 \
+  --location westus \
   --template-file azuredeploy.json \
   --parameters @azuredeploy.parameters.json \
   --parameters resourcePrefix=mcpretail uniqueSuffix=demo
@@ -26,7 +30,7 @@ az deployment sub create \
 ### Option 2: PowerShell
 ```powershell
 New-AzSubscriptionDeployment `
-  -Location "westus2" `
+  -Location "westus" `
   -TemplateFile "azuredeploy.json" `
   -TemplateParameterFile "azuredeploy.parameters.json" `
   -resourcePrefix "mcpretail" `
@@ -48,7 +52,7 @@ The ARM template deploys the following infrastructure:
 - **Application Insights**: Application performance monitoring integrated with Log Analytics
 - **Azure AI Services**: Multi-service AI hub (S0 tier) with managed identity
 - **OpenAI Models**:
-  - `gpt-4o-mini` (120 capacity) - Chat and completion model
+  - `gpt-6.1-sol` (120 capacity) - Chat and completion model
   - `text-embedding-3-small` (50 capacity) - Text embeddings for semantic search
 
 ## 🔧 Template Configuration
@@ -59,7 +63,7 @@ The ARM template accepts the following customizable parameters:
 | Parameter | Default | Description |
 |-----------|---------|-------------|
 | `resourcePrefix` | `mcpretail` | Prefix for all resource names |
-| `location` | `westus2` | Azure region for deployment |
+| `location` | `westus` | Azure region for deployment |
 | `uniqueSuffix` | Auto-generated | 4-character unique identifier |
 | `aiProjectFriendlyName` | `MCP Retail Analytics Project` | Display name |
 | `gptModelCapacity` | `120` | GPT model token capacity |
@@ -78,7 +82,7 @@ Examples:
 ### Validate Before Deployment
 ```bash
 az deployment sub validate \
-  --location westus2 \
+  --location westus \
   --template-file azuredeploy.json \
   --parameters @azuredeploy.parameters.json
 ```
@@ -90,23 +94,15 @@ az deployment sub list --output table
 
 ## 💰 Cost Estimation
 
-Estimated monthly costs for development workload:
+There is no verified monthly estimate for this prototype. Model deployment capacity is a throughput setting, not a monthly token allowance. The chat model is not used by the sample's four MCP tools, and its pricing is not comparable to the previous small-model estimate.
 
-| Service | Configuration | Est. Cost/Month |
-|---------|---------------|-----------------|
-| Azure AI Services | S0 tier | $15-50 |
-| OpenAI GPT-4o-mini | 120K tokens | $15-30 |
-| OpenAI Embeddings | 50K tokens | $5-15 |
-| Application Insights | Basic monitoring | $5-15 |
-| Log Analytics | 1GB/month | $2-5 |
-| **Total** | | **$42-115** |
+Check [Azure OpenAI pricing](https://azure.microsoft.com/en-us/pricing/details/azure-openai/), quota, monitoring ingestion and retention charges for your region and expected usage. Configure a budget before deployment and remove disposable resources when finished. Recheck exact model versions against the [official lifecycle schedule](https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule); a retirement date does not establish a separate deprecation date.
 
 ## 📚 Additional Resources
 
 - [ARM-DEPLOYMENT.md](./ARM-DEPLOYMENT.md) - Detailed deployment guide with troubleshooting
-- [ARM Template Documentation](https://docs.microsoft.com/en-us/azure/azure-resource-manager/templates/)
-- [Azure AI Services Documentation](https://docs.microsoft.com/en-us/azure/cognitive-services/)
-- [VALIDATION-SUMMARY.md](./VALIDATION-SUMMARY.md) - File validation results
+- [ARM Template Documentation](https://learn.microsoft.com/en-us/azure/azure-resource-manager/templates/)
+- [Azure AI Services Documentation](https://learn.microsoft.com/en-us/azure/cognitive-services/)
 
 ## 🆘 Quick Troubleshooting
 

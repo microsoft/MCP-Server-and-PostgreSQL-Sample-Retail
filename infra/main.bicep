@@ -19,9 +19,9 @@ param tags object = {}
 @description('Array of models to deploy')
 param models array = [
   {
-    name: 'gpt-4o-mini'
+    name: 'gpt-6.1-sol'
     format: 'OpenAI'
-    version: '2024-07-18'
+    version: '2026-09-29'
     skuName: 'GlobalStandard'
     capacity: 120
   }

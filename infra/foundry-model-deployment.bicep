@@ -38,7 +38,7 @@ resource modelDeployment 'Microsoft.CognitiveServices/accounts/deployments@2024-
       format: modelFormat
       version: modelVersion
     }
-    versionUpgradeOption: 'OnceNewDefaultVersionAvailable'
+    versionUpgradeOption: 'NoAutoUpgrade'
     currentCapacity: modelCapacity
   }
   tags: tags

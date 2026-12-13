@@ -1,5 +1,11 @@
 # Introduction to MCP Database Integration
 
+Start here to connect MCP concepts with the retail sample. Allow approximately **30 minutes** for this module; the thirteen modules total **780 minutes (13 hours)** before setup and troubleshooting.
+
+Use the [repository setup guide](../../README.md#getting-started) to run the shipped sample. The extended code and configuration blocks in this lesson are **illustrative design exercises**, not a tested replacement for the checked-in implementation; some omit supporting code or refer to proposed files. Do not copy them over the source files or treat them as evidence of production readiness.
+
+For a gentler introduction, explore [MCP for Beginners: introduction](https://github.com/microsoft/mcp-for-beginners/tree/main/00-Introduction) and [MCP core concepts](https://github.com/microsoft/mcp-for-beginners/tree/main/01-CoreConcepts). Then return here to connect those ideas to the retail sample.
+
 ## 🎯 What This Module Covers
 
 This introduction module provides a comprehensive overview of building Model Context Protocol (MCP) servers with database integration. You'll understand the business case, technical architecture, and real-world applications through the Zava Retail analytics use case.
@@ -8,7 +14,7 @@ This introduction module provides a comprehensive overview of building Model Con
 
 **Model Context Protocol (MCP)** enables AI assistants to securely access and interact with external data sources in real-time. When combined with database integration, MCP unlocks powerful capabilities for data-driven AI applications.
 
-This learning path teaches you to build production-ready MCP servers that connect AI assistants to retail sales data through PostgreSQL, implementing enterprise patterns like Row Level Security, semantic search, and multi-tenant data access.
+This learning path teaches you to build illustrative MCP servers that connect AI assistants to retail sales data through PostgreSQL, implementing enterprise patterns like Row Level Security, semantic search, and multi-tenant data access.
 
 ## Learning Objectives
 
@@ -44,12 +50,12 @@ Model Context Protocol addresses these challenges by providing:
 
 ## 🏪 Meet Zava Retail: Our Learning Case Study
 
-Throughout this learning path, we'll build an MCP server for **Zava Retail**, a fictional DIY retail chain with multiple store locations. This realistic scenario demonstrates enterprise-grade MCP implementation.
+Throughout this learning path, we'll build an MCP server for **Zava Retail**, a fictional DIY retail chain with multiple store locations. This realistic scenario demonstrates educational MCP implementation.
 
 ### Business Context
 
 **Zava Retail** operates:
-- **8 physical stores** across Washington state (Seattle, Bellevue, Tacoma, Spokane, Everett, Redmond, Kirkland)
+- **Seven named physical locations** in the learning examples (Seattle, Bellevue, Tacoma, Spokane, Everett, Redmond, Kirkland); verify the restored fixture data rather than treating this narrative as a seed-data count
 - **1 online store** for e-commerce sales
 - **Diverse product catalog** including tools, hardware, garden supplies, and building materials
 - **Multi-level management** with store managers, regional managers, and executives
@@ -173,7 +179,7 @@ Our MCP server implements a layered architecture optimized for database integrat
 |-------------|-------------------|-------------|
 | **Database** | Azure Database for PostgreSQL | Managed database service |
 | **Container** | Azure Container Apps | Serverless container hosting |
-| **AI Services** | Azure AI Foundry | OpenAI models and endpoints |
+| **AI Services** | Microsoft Foundry | OpenAI models and endpoints |
 | **Monitoring** | Application Insights | Observability and diagnostics |
 | **Security** | Azure Key Vault | Secrets and configuration management |
 
@@ -230,7 +236,7 @@ Let's explore how different users interact with our MCP server:
 
 ## 🔒 Security and Multi-Tenancy Deep Dive
 
-Our implementation prioritizes enterprise-grade security:
+Our implementation prioritizes educational security:
 
 ### Row Level Security (RLS)
 
@@ -286,8 +292,8 @@ Learn about MCP server architecture patterns, database design principles, and th
 ## 📚 Additional Resources
 
 ### MCP Documentation
-- [MCP Specification](https://modelcontextprotocol.io/docs/) - Official protocol documentation
-- [MCP for Beginners](https://aka.ms/mcp-for-beginners) - Comprehensive MCP learning guide
+- [MCP Specification](https://modelcontextprotocol.io/specification/latest) - Official protocol documentation
+- [MCP for Beginners](https://github.com/microsoft/mcp-for-beginners) - Comprehensive MCP learning guide
 - [FastMCP Documentation](https://github.com/modelcontextprotocol/python-sdk) - Python SDK documentation
 
 ### Database Integration
@@ -296,9 +302,9 @@ Learn about MCP server architecture patterns, database design principles, and th
 - [Row Level Security](https://www.postgresql.org/docs/current/ddl-rowsecurity.html) - PostgreSQL RLS guide
 
 ### Azure Services
-- [Azure OpenAI Documentation](https://docs.microsoft.com/azure/cognitive-services/openai/) - AI service integration
-- [Azure Database for PostgreSQL](https://docs.microsoft.com/azure/postgresql/) - Managed database service
-- [Azure Container Apps](https://docs.microsoft.com/azure/container-apps/) - Serverless containers
+- [Azure OpenAI Documentation](https://learn.microsoft.com/en-us/azure/cognitive-services/openai/) - AI service integration
+- [Azure Database for PostgreSQL](https://learn.microsoft.com/en-us/azure/postgresql/) - Managed database service
+- [Azure Container Apps](https://learn.microsoft.com/en-us/azure/container-apps/) - Serverless containers
 
 ---
 

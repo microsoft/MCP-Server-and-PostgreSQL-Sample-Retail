@@ -1,5 +1,13 @@
 # MCP Server and PostgreSQL Sample - Complete Walkthrough
 
+Use this guide to understand the sample's design after following the [current setup path](README.md#getting-started). Take one component at a time; the [thirteen-module learning path](walkthrough/README.md) offers more guided practice.
+
+The extended snippets below are **illustrative design exercises**, not a second copy of the running application. Source files, `requirements.in`, `requirements.lock.txt`, `.vscode/mcp.json` and `docker-compose.yml` define the shipped behaviour.
+
+For example, the abbreviated infrastructure and Compose blocks omit required context, and the diagnostic, test and pipeline fragments are not shipped scripts. Use the checked-in setup files instead of creating replacements from these excerpts. The SQL examples do not establish the full restored schema or prove any row-level-security result; the shipped provider queries `retail.product_description_embeddings.description_embedding`.
+
+> **Cost and cleanup:** Review Azure permissions, model availability and quota before deployment. Use a disposable resource group and follow [Clean up](README.md#clean-up) when the exercise is complete.
+
 ## Table of Contents
 1. [Overview](#overview)
 2. [Architecture Deep Dive](#architecture-deep-dive)
@@ -13,7 +21,7 @@
 
 ## Overview
 
-This walkthrough deconstructs how to build and utilize a production-ready **Model Context Protocol (MCP) server** that integrates with PostgreSQL and Azure AI services. The sample demonstrates enterprise-grade patterns including Row Level Security, semantic search, and multi-tenant data access.
+This walkthrough explains how an educational **Model Context Protocol (MCP) server** integrates with PostgreSQL and Azure AI services. The sample introduces Row Level Security, semantic search and multi-tenant data-access concepts.
 
 ### What You'll Learn
 - How to architect an MCP server with database integration
@@ -25,16 +33,18 @@ This walkthrough deconstructs how to build and utilize a production-ready **Mode
 
 ### Technologies Used
 - **MCP Protocol**: Model Context Protocol for AI tool integration
-- **FastMCP**: Modern Python MCP server framework
+- **FastMCP**: The framework included in the official MCP Python SDK (`mcp.server.fastmcp`), not a separate `fastmcp` dependency in this project
 - **PostgreSQL**: Database with pgvector extension for semantic search
 - **Azure OpenAI**: Text embeddings and optional GPT models
 - **Docker**: Containerization for consistent environments
 - **Bicep**: Infrastructure as Code for Azure resources
 - **VS Code**: Development environment with MCP integration
 
+The shipped embedding provider retains `AzureOpenAI`, API version `2024-02-01` and `DefaultAzureCredential` with `https://cognitiveservices.azure.com/.default`. Follow the [endpoint and authentication setup](README.md#embedding-api-and-authentication); the newer v1 client migration is a separate follow-up. This implementation does not use an `AIProjectClient` or API-key environment variables.
+
 ## 📚 Structured Learning Guide: /walkthrough
 
-In addition to this technical walkthrough, this repository includes a comprehensive **12-module learning guide** located in the `/walkthrough` directory. This structured approach breaks down the complex implementation into digestible learning modules, perfect for developers who want to understand each component step-by-step.
+In addition to this technical walkthrough, this repository includes a comprehensive **13-module learning guide** located in the `/walkthrough` directory. This structured approach breaks down the complex implementation into digestible learning modules, perfect for developers who want to understand each component step-by-step.
 
 ### Learning Modules Overview
 
@@ -60,7 +70,7 @@ In addition to this technical walkthrough, this repository includes a comprehens
 
 **🔧 For Implementation**: This Sample_Walkthrough.md provides the technical deep-dive and code breakdown for developers who want to understand the complete implementation quickly.
 
-**🚀 For Production**: Modules 02, 10, 11, and 12 focus specifically on production-ready deployment, security, and monitoring considerations.
+**🚀 For Production**: Modules 02, 10, 11, and 12 focus specifically on illustrative deployment, security, and monitoring considerations.
 
 **📚 Complete Learning Path**: Visit **[/walkthrough/README.md](walkthrough/README.md)** for the full learning guide overview with detailed learning objectives and prerequisites.
 
@@ -87,7 +97,7 @@ In addition to this technical walkthrough, this repository includes a comprehens
 ### Core Components
 
 #### 1. **MCP Server (`sales_analysis.py`)**
-- **FastMCP Framework**: Handles HTTP/SSE protocol communication
+- **FastMCP Framework**: Runs the sample's Streamable HTTP endpoint at `/mcp`
 - **Tool Registration**: Exposes database query and schema tools
 - **Request Context**: Manages RLS user identification
 - **Error Handling**: Robust error management and logging
@@ -135,7 +145,7 @@ project/
 │   └── config.py           # Configuration management
 ├── infra/                  # Infrastructure as Code
 │   ├── main.bicep          # Main deployment template
-│   ├── foundry.bicep       # Azure AI Foundry setup
+│   ├── foundry.bicep       # Microsoft Foundry setup
 │   ├── deploy.ps1          # Windows deployment script
 │   └── deploy.sh           # Unix deployment script
 ├── data/                   # Database backup and initialization
@@ -148,28 +158,27 @@ project/
 
 ### Step 2: Core Dependencies
 
-**Python Requirements:**
-```python
-# MCP Framework
-mcp[server]>=0.5.0
-fastmcp>=0.4.0
-
-# Database Integration
-asyncpg>=0.29.0
-asyncio-rlock>=0.3.0
-
-# Azure Integration
-azure-ai-projects>=1.0.0
-azure-identity>=1.19.0
-azure-monitor-opentelemetry>=1.7.0
-
-# Data Processing
-pydantic>=2.9.0
-numpy>=1.24.0
-
-# Development
-python-dotenv>=1.0.0
+**Python dependencies:**
+```bash
+# Optional local development: use Python 3.11 on Linux/WSL in an activated virtual environment
+python -m pip install --require-hashes -r requirements.lock.txt
+python -m pip check
 ```
+
+`requirements.in` declares the supported dependency ranges, including MCP 1.x, and minimum versions for security updates. `requirements.lock.txt` records the resolved Python 3.11/Linux set and package hashes. Regenerate it with the `uv pip compile` command at the top of `requirements.in`, retaining SHA-256 hashes only. Do not install a separate FastMCP package or replace the lock file with an illustrative lesson's package list.
+
+The lock targets Python 3.11 on Linux. Docker remains the recommended cross-platform route; Windows users can use a Linux environment in WSL for the optional command above. Other platforms can need different distribution artifacts and should be validated separately.
+
+The container keeps Azure CLI in a separate virtual environment so its dependencies cannot overwrite the application's locked packages. The `az` command remains available, and the application continues to use the main Python environment.
+
+The Dockerfile uses normal public package defaults. If your environment requires a custom package configuration, pass it as an optional BuildKit secret instead of editing the Dockerfile or committing registry settings:
+
+```bash
+docker build --secret id=pip_config,src="<path-to-private-pip.conf>" -t zava_mcp_server:latest .
+docker compose up -d --no-build
+```
+
+Keep that configuration outside the build context and repository. The secret is mounted only during dependency installation; it is not copied into the image, and package-source addresses are redacted from installer output. Without the secret, the standard `docker compose up -d` route retains public package defaults.
 
 **System Requirements:**
 - Docker Desktop for containerization
@@ -439,7 +448,6 @@ AZURE_TENANT_ID=$tenantId
 #### 1. **Docker Compose Configuration**
 ```yaml
 # docker-compose.yml
-version: '3.8'
 services:
   postgres:
     image: pgvector/pgvector:pg17
@@ -514,28 +522,28 @@ fi
 
 **Schema Discovery:**
 ```
-AI: #zava What tables are available in the database?
+User: What tables are available in the database?
 ```
 *The MCP server uses `get_multiple_table_schemas` to return table structures*
 
 **Sales Analysis:**
 ```
-AI: #zava Show me the top 10 products by revenue last quarter
+User: Show me the top 10 products by revenue last quarter
 ```
 *Generates SQL with proper joins and date filtering*
 
 **Semantic Search:**
 ```
-AI: #zava Find products similar to "waterproof electrical connectors"
+User: Find products similar to "waterproof electrical connectors"
 ```
 *Uses embeddings to find semantically similar products*
 
 **Multi-Store Analysis:**
 ```
-# Switch to Seattle store manager context
-AI: #zava-seattle What are our best-selling categories this month?
+# Enable only the Seattle profile's tools in the VS Code tool picker
+User: What are our best-selling categories this month?
 ```
-*RLS ensures only Seattle store data is accessed*
+*The intended result contains only Seattle data. A demo profile is not user authentication; verify data-isolation behaviour independently before using real data.*
 
 ### Advanced Query Patterns
 
@@ -735,7 +743,7 @@ ALTER TABLE retail.orders DISABLE ROW LEVEL SECURITY;
 async def test_embeddings():
     try:
         test_text = "waterproof electrical connector"
-        embedding = embedding_client.generate_embedding(test_text)
+        embedding = embedding_client.generate_query_embedding(test_text)
         logger.info("Embedding generated successfully: %d dimensions", len(embedding))
         return True
     except Exception as e:
@@ -786,12 +794,11 @@ SELECT ... FROM retail.orders o JOIN retail.order_items oi ...;
 # Use strong, unique passwords
 POSTGRES_PASSWORD=$(openssl rand -base64 32)
 
-# Rotate service principal credentials regularly
-az ad sp credential reset --id $SP_ID --credential-description "Rotated $(date)"
-
 # Use Azure Key Vault in production
 az keyvault secret set --vault-name $VAULT_NAME --name "db-password" --value $PASSWORD
 ```
+
+These are separate administrative examples, not application setup commands. Coordinate service-principal credential rotation with the identity owner and update dependent services before retiring a credential. The shipped application does not automatically read a database password from Key Vault.
 
 #### 2. **RLS Implementation Guidelines**
 - **Default Deny**: Start with restrictive policies
@@ -801,7 +808,7 @@ az keyvault secret set --vault-name $VAULT_NAME --name "db-password" --value $PA
 
 #### 3. **Network Security**
 ```yaml
-# Production docker-compose with network isolation
+# Production docker compose with network isolation
 networks:
   internal:
     driver: bridge
@@ -929,4 +936,4 @@ var commonTags = {
 
 ---
 
-This comprehensive walkthrough provides the foundation for building, deploying, and operating a production-ready MCP server with PostgreSQL integration. The patterns and practices demonstrated here can be extended to other domains and use cases while maintaining security, performance, and maintainability.
+Use this walkthrough to understand the retail sample and plan extensions. Before adapting a design to real data, implement its missing components and validate its behaviour, permissions and operational requirements.

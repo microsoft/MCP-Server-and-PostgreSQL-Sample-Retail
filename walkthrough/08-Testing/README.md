@@ -1,14 +1,20 @@
 # Testing and Debugging
 
+Build on the previous lesson at your own pace. Allow approximately **75 minutes** for this module; the thirteen modules total **780 minutes (13 hours)** before setup and troubleshooting.
+
+Use the [repository setup guide](../../README.md#getting-started) to run the shipped sample. The extended code and configuration blocks in this lesson are **illustrative design exercises**, not a tested replacement for the checked-in implementation; some omit supporting code or refer to proposed files. Do not copy them over the source files or treat them as evidence of production readiness.
+
 ## 🎯 What This Module Covers
 
 This module provides comprehensive guidance on testing and debugging MCP servers in production environments. You'll learn to implement robust testing strategies, debug complex issues, and ensure your MCP server performs reliably under various conditions.
 
 ## Overview
 
-Testing MCP servers requires a multi-layered approach covering unit tests, integration tests, performance validation, and real-world scenario testing. This module covers the complete testing lifecycle from development to production monitoring.
+This module teaches a proposed testing strategy, not an implemented pytest suite or application CI workflow. No general automated test suite is checked in; the proposed files and fixtures below are design exercises.
 
-Our testing strategy emphasizes reliability, security, and performance, ensuring your MCP server can handle production workloads while maintaining data integrity and user experience quality.
+The sketches import proposed modules such as `mcp_server.database`, `mcp_server.server` and `mcp_server.tools`, which do not exist in this checkout; pytest is not in the locked runtime dependencies either. They therefore cannot be collected and run unchanged against the sample. Design fixtures around the real entry point and provider before turning these ideas into tests.
+
+After installing the root hash lock in a Python 3.11/Linux development environment, verify it with `python -m pip check`. Integration checks also need a real MCP client, discovery of all four tools, supported-input and error-path calls, and separate database-isolation checks. Dependency checks alone do not establish any of those results.
 
 ## Learning Objectives
 

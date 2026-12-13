@@ -1,10 +1,24 @@
 # Tool Development
 
+Build on the previous lesson at your own pace. Allow approximately **75 minutes** for this module; the thirteen modules total **780 minutes (13 hours)** before setup and troubleshooting.
+
+Use the [repository setup guide](../../README.md#getting-started) to run the shipped sample. The extended code and configuration blocks in this lesson are **illustrative design exercises**, not a tested replacement for the checked-in implementation; some omit supporting code or refer to proposed files. Do not copy them over the source files or treat them as evidence of production readiness.
+
+For a gentler introduction, explore [MCP for Beginners: introduction](https://github.com/microsoft/mcp-for-beginners/tree/main/00-Introduction) and [MCP core concepts](https://github.com/microsoft/mcp-for-beginners/tree/main/01-CoreConcepts). Then return here to connect those ideas to the retail sample.
+
 ## 🎯 What This Module Covers
+
+The `BaseTool`, SQL-validator and business-intelligence classes below are proposed extensions. The repository has no `mcp_server/tools/` package, and the sketches' `sqlparse` dependency is not in the checked-in lock. They are not additional tools registered by the running server.
+
+For the four shipped tools, use [sales_analysis.py](../../mcp_server/sales_analysis.py) and the root tool reference. The proposed query templates use the lesson's practice schema and return helper objects; do not assume they accept the real tool arguments or return the real compact JSON strings.
 
 This module dives deep into creating sophisticated MCP tools that provide AI assistants with powerful database query capabilities, schema introspection, and analytics functions. You'll learn to build tools that are both powerful and safe, with comprehensive error handling and performance optimization.
 
 ## Overview
+
+The checked-in server currently registers **four** tools. Compare their signatures in [sales_analysis.py](../../mcp_server/sales_analysis.py), rather than treating the additional analytics classes later in this lesson as installed tools.
+
+`get_multiple_table_schemas(table_names)` returns a schema string; `execute_sales_query(postgresql_query)` returns a compact JSON string; `get_current_utc_date()` returns a labelled timestamp string; and `semantic_search_products(query_description, max_rows=20, similarity_threshold=30.0)` returns a compact JSON string or an error string. See the [source-aligned tool reference](../../README.md#tools-available) for return shapes and limits.
 
 MCP tools are the interface between AI assistants and your data systems. Well-designed tools provide structured, validated access to complex operations while maintaining security and performance. This module covers the complete lifecycle of tool development from design to deployment.
 
@@ -243,6 +257,8 @@ class DatabaseTool(BaseTool):
 ```
 
 ### Query Validation and Security
+
+This optional extension requires `sqlparse`, which is not an application dependency in `requirements.lock.txt`. If you implement the extension in a separate project, declare and install that package in its environment before adapting this block. The validator below is not wired into the shipped query tool and does not establish a security boundary.
 
 ```python
 # mcp_server/tools/query_validator.py
@@ -1308,12 +1324,12 @@ Continue with **[Module 07: Semantic Search Integration](../07-Semantic-Search/R
 
 ### MCP Tool Development
 - [Model Context Protocol Documentation](https://modelcontextprotocol.io/docs) - Official MCP specification
-- [FastMCP Framework](https://github.com/jlowin/fastmcp) - Python MCP implementation
+- [FastMCP Framework](https://py.sdk.modelcontextprotocol.io/v1/) - Python MCP implementation
 - [MCP Tool Patterns](https://github.com/modelcontextprotocol/servers) - Example tool implementations
 
 ### Database Security
 - [SQL Injection Prevention](https://owasp.org/www-community/attacks/SQL_Injection) - OWASP security guide
-- [PostgreSQL Security](https://www.postgresql.org/docs/current/security.html) - Database security best practices
+- [PostgreSQL Security](https://www.postgresql.org/docs/17/ddl-rowsecurity.html) - Database security best practices
 - [Query Validation Techniques](https://cheatsheetseries.owasp.org/cheatsheets/Query_Parameterization_Cheat_Sheet.html) - Secure query patterns
 
 ### Performance Optimization
